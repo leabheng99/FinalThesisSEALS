@@ -1,0 +1,96 @@
+name: school-management
+
+services:
+    laravel-service:
+        container_name: school-laravel-container
+        build:
+            context: .
+            dockerfile: docker/laravel/Dockerfile
+        working_dir: /var/www/html
+        volumes:
+            - ./laravel-app:/var/www/html
+            # vendor/ lives in a named volume: reading ~8k files over a Windows/macOS bind mount
+            # made every request take ~3s. The entrypoint runs composer install into it on first start.
+            - school_vendor:/var/www/html/vendor
+        environment:
+            DB_CONNECTION: mysql
+            DB_HOST: mysql-service
+            DB_PORT: 3306
+            DB_DATABASE: ${DB_DATABASE:-school_management_db}
+            DB_USERNAME: ${DB_USERNAME:-school_user}
+            DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+            ADMIN_NAME: ${ADMIN_NAME:-Administrator}
+            ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+            ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+        ports:
+            - "8100:8000"
+        depends_on:
+            mysql-service:
+                condition: service_healthy
+        restart: unless-stopped
+        networks:
+            - school-network
+
+    vuejs-service:
+        container_name: school-vuejs-container
+        build:
+            context: .
+            dockerfile: docker/vuejs/Dockerfile
+        working_dir: /app
+        volumes:
+            - ./vuejs-app:/app
+        ports:
+            - "5273:5173"
+        depends_on:
+            - laravel-service
+        restart: unless-stopped
+        networks:
+            - school-network
+
+    mysql-service:
+        image: mysql:8.0
+        container_name: school-mysql-container
+        environment:
+            MYSQL_DATABASE: ${DB_DATABASE:-school_management_db}
+            MYSQL_USER: ${DB_USERNAME:-school_user}
+            MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD must be set in .env}
+            TZ: UTC
+        volumes:
+            - school_mysql_data:/var/lib/mysql
+        healthcheck:
+            test: [ "CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent" ]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+            start_period: 20s
+        restart: unless-stopped
+        networks:
+            - school-network
+
+    phpmyadmin:
+        image: phpmyadmin:5.2.2
+        container_name: school-phpmyadmin-container
+        depends_on:
+            - mysql-service
+        environment:
+            PMA_HOST: mysql-service
+            PMA_PORT: 3306
+            # Auto-login (no login form) with the application DB account from the root .env
+            PMA_USER: ${DB_USERNAME:-school_user}
+            PMA_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+            UPLOAD_LIMIT: 50M
+        ports:
+            # Bound to 127.0.0.1: reachable only from this computer, not from the network
+            - "127.0.0.1:9100:80"
+        restart: unless-stopped
+        networks:
+            - school-network
+
+networks:
+    school-network:
+        driver: bridge
+
+volumes:
+    school_mysql_data:
+    school_vendor:
