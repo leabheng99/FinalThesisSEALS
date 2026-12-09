@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\SigninRequest;
+use App\Http\Requests\Auth\UpdateAvatarRequest;
 use App\Http\Requests\Auth\UpdateProfileRequest;
 use App\Http\Resources\User\UserResource;
 use App\Models\User;
@@ -70,6 +71,31 @@ class AuthController extends Controller
 
         return response([
             'message' => 'Profile updated successfully.',
+            'user' => new UserResource($user),
+        ], 200);
+    }
+
+    /**
+     * Set the signed-in user's profile photo (a small base64 data URL, resized by the browser).
+     */
+    public function updateAvatar(UpdateAvatarRequest $request)
+    {
+        $user = $request->user();
+        $user->update(['avatar' => $request->input('avatar')]);
+
+        return response([
+            'message' => 'Profile photo updated.',
+            'user' => new UserResource($user),
+        ], 200);
+    }
+
+    public function deleteAvatar(Request $request)
+    {
+        $user = $request->user();
+        $user->update(['avatar' => null]);
+
+        return response([
+            'message' => 'Profile photo removed.',
             'user' => new UserResource($user),
         ], 200);
     }

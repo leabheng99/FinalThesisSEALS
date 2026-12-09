@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Class Details" :breadcrumbs="[{ label: 'Classes', to: { name: 'classes' } }, { label: cls?.class_name || '...' }]" />
+    <PageHeader :title="$t('Class Details')" :breadcrumbs="[{ label: 'Classes', to: { name: 'classes' } }, { label: cls?.class_name || '...' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
@@ -10,7 +10,7 @@
           <!-- Header printed on paper only -->
           <div class="print-only mb-3">
             <h4 class="mb-0">{{ settings.school_name }}</h4>
-            <div>{{ cls.branch?.branch_name }} — Student list</div>
+            <div>{{ cls.branch?.branch_name }} — {{ $t("Student list") }}</div>
           </div>
 
           <div class="row">
@@ -23,32 +23,32 @@
                 <div class="card-body p-0">
                   <table class="table table-sm detail-table mb-0">
                     <tbody>
-                      <tr><th>Class Code</th><td>{{ cls.class_code }}</td></tr>
-                      <tr><th>Branch</th><td>{{ cls.branch?.branch_name }}</td></tr>
-                      <tr><th>Course</th><td>{{ cls.course?.course_name }}<template v-if="cls.level"> – {{ cls.level.level_name }}</template></td></tr>
-                      <tr><th>Term</th><td>{{ cls.term?.term_name }}</td></tr>
-                      <tr><th>Classroom</th><td>{{ cls.classroom ? `${cls.classroom.classroom_code} – ${cls.classroom.classroom_name}` : "-" }}</td></tr>
-                      <tr><th>Teacher</th><td>{{ cls.teacher?.full_name || "-" }}</td></tr>
-                      <tr><th>Study Time</th><td>{{ daysLabel(cls.days) }} {{ cls.study_time || "" }}</td></tr>
-                      <tr><th>Dates</th><td>{{ formatDate(cls.start_date) }} → {{ formatDate(cls.end_date) }}</td></tr>
-                      <tr><th>Fee</th><td>{{ formatMoney(cls.fee) }} / {{ cls.fee_unit }}</td></tr>
-                      <tr v-if="cls.note"><th>Note</th><td>{{ cls.note }}</td></tr>
+                      <tr><th>{{ $t("Class Code") }}</th><td>{{ cls.class_code }}</td></tr>
+                      <tr><th>{{ $t("Branch") }}</th><td>{{ cls.branch?.branch_name }}</td></tr>
+                      <tr><th>{{ $t("Course") }}</th><td>{{ cls.course?.course_name }}<template v-if="cls.level"> – {{ cls.level.level_name }}</template></td></tr>
+                      <tr><th>{{ $t("Term") }}</th><td>{{ cls.term?.term_name }}</td></tr>
+                      <tr><th>{{ $t("Classroom") }}</th><td>{{ cls.classroom ? `${cls.classroom.classroom_code} – ${cls.classroom.classroom_name}` : "-" }}</td></tr>
+                      <tr><th>{{ $t("Teacher") }}</th><td>{{ cls.teacher?.full_name || "-" }}</td></tr>
+                      <tr><th>{{ $t("Study Time") }}</th><td>{{ daysLabel(cls.days) }} {{ cls.study_time || "" }}</td></tr>
+                      <tr><th>{{ $t("Dates") }}</th><td>{{ formatDate(cls.start_date) }} → {{ formatDate(cls.end_date) }}</td></tr>
+                      <tr><th>{{ $t("Fee") }}</th><td>{{ formatMoney(cls.fee) }} / {{ cls.fee_unit }}</td></tr>
+                      <tr v-if="cls.note"><th>{{ $t("Note") }}</th><td>{{ cls.note }}</td></tr>
                     </tbody>
                   </table>
                 </div>
                 <div class="card-footer d-flex flex-wrap gap-2 d-print-none">
                   <router-link :to="{ name: 'classes' }" class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-arrow-left me-1"></i>Back
+                    <i class="bi bi-arrow-left me-1"></i>{{ $t("Back") }}
                   </router-link>
                   <template v-if="userStore.can('classes.manage')">
                     <router-link :to="{ name: 'classes.edit', params: { id } }" class="btn btn-secondary btn-sm">
-                      <i class="bi bi-pencil me-1"></i>Edit
+                      <i class="bi bi-pencil me-1"></i>{{ $t("Edit") }}
                     </router-link>
                     <div class="dropdown">
-                      <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' :disabled="busy">Status</button>
+                      <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' :disabled="busy">{{ $t("Status") }}</button>
                       <ul class="dropdown-menu">
                         <li v-for="s in CLASS_STATUSES" :key="s.value">
-                          <button class="dropdown-item" type="button" :disabled="s.value === cls.status" @click="changeStatus(s.value)">{{ s.label }}</button>
+                          <button class="dropdown-item" type="button" :disabled="s.value === cls.status" @click="changeStatus(s.value)">{{ $t(s.label) }}</button>
                         </li>
                       </ul>
                     </div>
@@ -60,20 +60,19 @@
               </div>
 
               <div class="card mb-4">
-                <div class="card-header"><h3 class="card-title">Capacity</h3></div>
+                <div class="card-header"><h3 class="card-title">{{ $t("Capacity") }}</h3></div>
                 <div class="card-body">
                   <div class="row text-center mb-3">
-                    <div class="col"><div class="fs-3 fw-bold">{{ cls.effective_capacity }}</div><div class="small text-secondary">Maximum</div></div>
-                    <div class="col"><div class="fs-3 fw-bold">{{ cls.enrolled_count }}</div><div class="small text-secondary">Enrolled</div></div>
-                    <div class="col"><div class="fs-3 fw-bold" :class="cls.is_full ? 'text-danger' : 'text-success'">{{ cls.available_seats }}</div><div class="small text-secondary">Available</div></div>
+                    <div class="col"><div class="fs-3 fw-bold">{{ cls.effective_capacity }}</div><div class="small text-secondary">{{ $t("Maximum") }}</div></div>
+                    <div class="col"><div class="fs-3 fw-bold">{{ cls.enrolled_count }}</div><div class="small text-secondary">{{ $t("Enrolled") }}</div></div>
+                    <div class="col"><div class="fs-3 fw-bold" :class="cls.is_full ? 'text-danger' : 'text-success'">{{ cls.available_seats }}</div><div class="small text-secondary">{{ $t("Available") }}</div></div>
                   </div>
                   <CapacityBar :enrolled="cls.enrolled_count" :capacity="cls.effective_capacity" />
                   <div v-if="cls.is_full" class="alert alert-danger mt-3 mb-0 py-2">
-                    <strong>FULL.</strong> New enrollments are blocked until the capacity is increased or an authorized
-                    administrator uses an approved override.
+                    <strong>{{ $t("FULL.") }}</strong> {{ $t("New enrollments are blocked until the capacity is increased or an authorized administrator uses an approved override.") }}
                   </div>
                   <div v-if="cls.classroom && cls.capacity > cls.classroom.capacity" class="small text-warning mt-2">
-                    Limited by the classroom capacity ({{ cls.classroom.capacity }}).
+                    {{ $t("Limited by the classroom capacity ({n}).", { n: cls.classroom.capacity }) }}
                   </div>
                 </div>
               </div>
@@ -83,38 +82,38 @@
               <div class="card mb-4">
                 <div class="card-header d-flex flex-wrap gap-2 align-items-center">
                   <h3 class="card-title me-auto">
-                    Student List <span class="text-secondary small">({{ visibleStudents.length }})</span>
+                    {{ $t("Student List") }} <span class="text-secondary small">({{ visibleStudents.length }})</span>
                   </h3>
                   <div class="form-check form-switch d-print-none">
                     <input id="showInactive" v-model="showInactive" class="form-check-input" type="checkbox" />
-                    <label class="form-check-label small" for="showInactive">Include withdrawn / completed</label>
+                    <label class="form-check-label small" for="showInactive">{{ $t("Include withdrawn / completed") }}</label>
                   </div>
                   <div class="btn-group btn-group-sm d-print-none">
                     <button type="button" class="btn btn-outline-success" :disabled="!visibleStudents.length" @click="exportExcel">
-                      <i class="bi bi-file-earmark-excel me-1"></i>Excel
+                      <i class="bi bi-file-earmark-excel me-1"></i>{{ $t("Excel") }}
                     </button>
                     <button type="button" class="btn btn-outline-secondary" @click="printList">
-                      <i class="bi bi-printer me-1"></i>Print / PDF
+                      <i class="bi bi-printer me-1"></i>{{ $t("Print / PDF") }}
                     </button>
                   </div>
                   <router-link v-if="canRegister" :to="{ name: 'students.create', query: { class_id: cls.id } }"
                     class="btn btn-sm btn-success d-print-none">
-                    <i class="bi bi-person-plus me-1"></i>Register &amp; enroll
+                    <i class="bi bi-person-plus me-1"></i>{{ $t("Register & enroll") }}
                   </router-link>
                 </div>
                 <div class="card-body table-responsive p-0">
                   <table class="table table-striped table-hover table-data mb-0">
                     <thead>
                       <tr>
-                        <th class="text-center">No.</th>
-                        <th>Student ID</th>
-                        <th>Name</th>
-                        <th class="text-center">Gender</th>
-                        <th>Phone</th>
-                        <th>Enrolled</th>
-                        <th class="text-center">Status</th>
-                        <th v-if="showFinance" class="text-end">Balance</th>
-                        <th v-if="showFinance" class="text-center">Payment</th>
+                        <th class="text-center">{{ $t("No.") }}</th>
+                        <th>{{ $t("Student ID") }}</th>
+                        <th>{{ $t("Name") }}</th>
+                        <th class="text-center">{{ $t("Gender") }}</th>
+                        <th>{{ $t("Phone") }}</th>
+                        <th>{{ $t("Enrolled") }}</th>
+                        <th class="text-center">{{ $t("Status") }}</th>
+                        <th v-if="showFinance" class="text-end">{{ $t("Balance") }}</th>
+                        <th v-if="showFinance" class="text-center">{{ $t("Payment") }}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -129,7 +128,7 @@
                           <div v-if="row.student?.latin_name" class="small text-secondary">{{ row.student.latin_name }}</div>
                         </td>
                         <td class="text-center text-capitalize">{{ row.student?.gender }}</td>
-                        <td>{{ row.student?.phone || row.student?.guardian_phone || "-" }}</td>
+                        <td>{{ $t(row.student?.phone || row.student?.guardian_phone || "-") }}</td>
                         <td class="text-nowrap">{{ formatDate(row.enrollment_date) }}</td>
                         <td class="text-center"><StatusBadge type="enrollment" :status="row.status" /></td>
                         <td v-if="showFinance" class="text-end">{{ formatMoney(row.balance) }}</td>
@@ -137,15 +136,15 @@
                       </tr>
                       <tr v-if="visibleStudents.length === 0">
                         <td :colspan="showFinance ? 9 : 7" class="text-center text-secondary py-5">
-                          <i class="bi bi-inbox fs-1 d-block mb-2"></i>No students enrolled yet.
+                          <i class="bi bi-inbox fs-1 d-block mb-2"></i>{{ $t("No students enrolled yet.") }}
                         </td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
                 <div class="card-footer small text-secondary">
-                  Printed {{ formatDateTime(new Date()) }} · {{ cls.enrolled_count }} / {{ cls.effective_capacity }} students
-                  <span v-if="cls.is_full" class="badge text-bg-danger ms-1">FULL</span>
+                  {{ $t("Printed {date}", { date: formatDateTime(new Date()) }) }} · {{ cls.enrolled_count }} / {{ cls.effective_capacity }} {{ $t("students") }}
+                  <span v-if="cls.is_full" class="badge text-bg-danger ms-1">{{ $t("FULL") }}</span>
                 </div>
               </div>
             </div>
@@ -157,6 +156,7 @@
 </template>
 
 <script setup>
+import { t } from "@/i18n";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import CapacityBar from "@/components/includes/controls/CapacityBar.vue";
@@ -227,7 +227,7 @@ async function changeStatus(status) {
 }
 
 async function remove() {
-  if (!(await ConfirmModal({ title: "Delete class?", text: `Delete "${cls.value.class_name}"? This cannot be undone.` }))) return;
+  if (!(await ConfirmModal({ title: "Delete class?", text: t("Delete \"{name}\"? This cannot be undone.", { name: cls.value.class_name }) }))) return;
   busy.value = true;
   try {
     const { data } = await apiDeleteClass(props.id);

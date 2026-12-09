@@ -1,28 +1,28 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Students" :breadcrumbs="[{ label: 'Students' }]" />
+    <PageHeader :title="$t('Students')" :breadcrumbs="[{ label: 'Students' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
-        <CustomTablePaginated title="Students" :columns="columns" :items="items" :loading="loading"
+        <CustomTablePaginated :title="$t('Students')" :columns="columns" :items="items" :loading="loading"
           empty-text="No students found." search-placeholder="ID, name or phone..."
           v-model:current-page="currentPage" v-model:page-size="pageSize" v-model:last-page="lastPage"
           v-model:total="total" v-model:keyword="keyword" @search="onSearch">
           <template #tools>
-            <select v-if="!userStore.branchScope" v-model="filters.branch_id" class="form-select" style="width: auto" aria-label="Branch">
-              <option value="">All branches</option>
+            <select v-if="!userStore.branchScope" v-model="filters.branch_id" class="form-select" style="width: auto" :aria-label="$t('Branch')">
+              <option value="">{{ $t("All branches") }}</option>
               <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.branch_name }}</option>
             </select>
-            <select v-model="filters.course_id" class="form-select" style="width: auto" aria-label="Course">
-              <option value="">All courses</option>
+            <select v-model="filters.course_id" class="form-select" style="width: auto" :aria-label="$t('Course')">
+              <option value="">{{ $t("All courses") }}</option>
               <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.course_name }}</option>
             </select>
-            <select v-model="filters.status" class="form-select" style="width: auto" aria-label="Status">
-              <option value="">All statuses</option>
-              <option v-for="s in STUDENT_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <select v-model="filters.status" class="form-select" style="width: auto" :aria-label="$t('Status')">
+              <option value="">{{ $t("All statuses") }}</option>
+              <option v-for="s in STUDENT_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
             </select>
             <router-link v-if="userStore.can('students.manage')" :to="{ name: 'students.create' }" class="btn btn-success text-nowrap">
-              <i class="bi bi-person-plus me-1"></i>Register
+              <i class="bi bi-person-plus me-1"></i>{{ $t("Register") }}
             </router-link>
           </template>
 
@@ -42,9 +42,9 @@
           <template #cell-status="{ item }"><StatusBadge type="student" :status="item.status" /></template>
           <template #cell-actions="{ item }">
             <div class="btn-group btn-group-sm">
-              <router-link :to="{ name: 'students.show', params: { id: item.id } }" class="btn btn-outline-primary" title="Open"><i class="bi bi-eye"></i></router-link>
+              <router-link :to="{ name: 'students.show', params: { id: item.id } }" class="btn btn-outline-primary" :title="$t('Open')"><i class="bi bi-eye"></i></router-link>
               <router-link v-if="userStore.can('students.manage')" :to="{ name: 'students.edit', params: { id: item.id } }"
-                class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></router-link>
+                class="btn btn-outline-secondary" :title="$t('Edit')"><i class="bi bi-pencil"></i></router-link>
             </div>
           </template>
         </CustomTablePaginated>

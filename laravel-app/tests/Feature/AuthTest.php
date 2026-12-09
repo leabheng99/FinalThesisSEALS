@@ -140,6 +140,42 @@ class AuthTest extends TestCase
             ->assertOk()->assertJsonPath('user.username', 'me2');
     }
 
+    public function test_user_can_set_and_remove_profile_photo(): void
+    {
+        $me = User::factory()->create(['username' => 'me']);
+        \Laravel\Sanctum\Sanctum::actingAs($me);
+        // 1x1 PNG
+        $photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+        $this->putJson('/api/profile/avatar', ['avatar' => $photo])
+            ->assertOk()->assertJsonPath('user.avatar', $photo);
+        $this->assertSame($photo, $me->fresh()->avatar);
+
+        // The photo comes back with the user on verify (used after a page reload)
+        $this->getJson('/api/verify')->assertOk()->assertJsonPath('user.avatar', $photo);
+
+        $this->deleteJson('/api/profile/avatar')
+            ->assertOk()->assertJsonPath('user.avatar', null);
+        $this->assertNull($me->fresh()->avatar);
+    }
+
+    public function test_profile_photo_must_be_a_small_image(): void
+    {
+        \Laravel\Sanctum\Sanctum::actingAs(User::factory()->create());
+
+        $this->putJson('/api/profile/avatar', ['avatar' => 'data:text/html;base64,PGgxPmhpPC9oMT4='])
+            ->assertStatus(422)->assertJsonValidationErrors(['avatar']);
+        $this->putJson('/api/profile/avatar', ['avatar' => 'https://example.com/me.png'])
+            ->assertStatus(422)->assertJsonValidationErrors(['avatar']);
+        $this->putJson('/api/profile/avatar', ['avatar' => 'data:image/png;base64,' . str_repeat('A', 300000)])
+            ->assertStatus(422)->assertJsonValidationErrors(['avatar']);
+    }
+
+    public function test_profile_photo_needs_sign_in(): void
+    {
+        $this->putJson('/api/profile/avatar', ['avatar' => 'data:image/png;base64,AAAA'])->assertUnauthorized();
+    }
+
     public function test_user_accounts_have_no_email_column(): void
     {
         $this->assertTrue(\Illuminate\Support\Facades\Schema::hasColumn('users', 'username'));

@@ -3,13 +3,13 @@
     <table class="table table-hover table-data mb-0">
       <thead>
         <tr>
-          <th>Days</th>
-          <th>Time</th>
-          <th v-if="!hide.includes('course')">Course</th>
-          <th v-if="!hide.includes('teacher')">Teacher</th>
-          <th v-if="!hide.includes('classroom')">Classroom</th>
-          <th class="text-center">Status</th>
-          <th v-if="userStore.can('schedules.manage')" class="text-center">Edit</th>
+          <th>{{ $t("Days") }}</th>
+          <th>{{ $t("Time") }}</th>
+          <th v-if="!hide.includes('course')">{{ $t("Course") }}</th>
+          <th v-if="!hide.includes('teacher')">{{ $t("Teacher") }}</th>
+          <th v-if="!hide.includes('classroom')">{{ $t("Classroom") }}</th>
+          <th class="text-center">{{ $t("Status") }}</th>
+          <th v-if="userStore.can('schedules.manage')" class="text-center">{{ $t("Edit") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -28,14 +28,14 @@
           </td>
           <td class="text-center"><StatusBadge type="schedule" :status="s.status" /></td>
           <td v-if="userStore.can('schedules.manage')" class="text-center">
-            <router-link :to="{ name: 'schedules.edit', params: { id: s.id } }" class="btn btn-sm btn-outline-secondary" title="Edit session">
+            <router-link :to="{ name: 'schedules.edit', params: { id: s.id } }" class="btn btn-sm btn-outline-secondary" :title="$t('Edit session')">
               <i class="bi bi-pencil"></i>
             </router-link>
           </td>
         </tr>
         <tr v-if="schedules.length === 0">
           <td colspan="7" class="text-center text-secondary py-4">
-            <i class="bi bi-calendar-x fs-2 d-block mb-1"></i>{{ emptyText }}
+            <i class="bi bi-calendar-x fs-2 d-block mb-1"></i>{{ $t(emptyText) }}
           </td>
         </tr>
       </tbody>

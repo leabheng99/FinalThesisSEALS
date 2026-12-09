@@ -1,75 +1,75 @@
 <template>
   <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
     <div class="sidebar-brand">
-      <router-link :to="{ name: 'dashboard' }" class="brand-link seals-brand" title="Southeast Asia Language School">
-        <img :src="logoUrl" alt="Southeast Asia Language School logo" class="brand-image seals-logo" />
+      <router-link :to="{ name: 'dashboard' }" class="brand-link seals-brand" :title="$t('Southeast Asia Language School')">
+        <img :src="logoUrl" :alt="$t('Southeast Asia Language School logo')" class="brand-image seals-logo" />
         <span class="brand-text seals-text">
           <!-- The name runs out of the S to the right, then back to the S -->
-          <span class="seals-track"><span class="seals-name">SEALS</span></span>
-          <span class="seals-sub">Southeast Asia Language School</span>
+          <span class="seals-track"><span class="seals-name">{{ $t("SEALS") }}</span></span>
+          <span class="seals-sub">{{ $t("Southeast Asia Language School") }}</span>
         </span>
       </router-link>
     </div>
 
     <div class="sidebar-wrapper">
       <nav class="mt-2">
-        <ul class="nav sidebar-menu flex-column" role="navigation" aria-label="Main navigation">
+        <ul class="nav sidebar-menu flex-column" role="navigation" :aria-label="$t('Main navigation')">
           <li class="nav-item">
             <router-link :to="{ name: 'dashboard' }" class="nav-link" active-class="active">
               <i class="nav-icon bi bi-speedometer2"></i>
-              <p>Dashboard</p>
+              <p>{{ $t("Dashboard") }}</p>
             </router-link>
           </li>
 
           <!-- Students & classes -->
           <template v-if="userStore.can(['students.view', 'classes.view'])">
-            <li class="nav-header">STUDENTS</li>
+            <li class="nav-header">{{ $t("STUDENTS") }}</li>
             <li v-if="userStore.can('students.manage')" class="nav-item">
               <router-link :to="{ name: 'students.create' }" class="nav-link" :class="{ active: route.name === 'students.create' }">
                 <i class="nav-icon bi bi-person-plus"></i>
-                <p>Register Student</p>
+                <p>{{ $t("Register Student") }}</p>
               </router-link>
             </li>
             <li v-if="userStore.can('students.view')" class="nav-item">
               <router-link :to="{ name: 'students' }" class="nav-link"
                 :class="{ active: isSection('/students') && route.name !== 'students.create' }">
                 <i class="nav-icon bi bi-people"></i>
-                <p>Students</p>
+                <p>{{ $t("Students") }}</p>
               </router-link>
             </li>
             <li v-if="userStore.can('classes.view')" class="nav-item">
               <router-link :to="{ name: 'classes' }" class="nav-link" :class="{ active: isSection('/classes') }">
                 <i class="nav-icon bi bi-easel"></i>
-                <p>Classes &amp; Student Lists</p>
+                <p>{{ $t("Classes & Student Lists") }}</p>
               </router-link>
             </li>
           </template>
 
           <!-- Finance -->
           <template v-if="userStore.can(['payments.view', 'reports.students', 'reports.financial'])">
-            <li class="nav-header">FINANCE &amp; REPORTS</li>
+            <li class="nav-header">{{ $t("FINANCE & REPORTS") }}</li>
             <li v-if="userStore.can('payments.view')" class="nav-item">
               <router-link :to="{ name: 'payments' }" class="nav-link" :class="{ active: isSection('/payments') }">
                 <i class="nav-icon bi bi-cash-coin"></i>
-                <p>Payments &amp; Invoices</p>
+                <p>{{ $t("Payments & Invoices") }}</p>
               </router-link>
             </li>
             <li v-if="userStore.can(['reports.students', 'reports.financial'])" class="nav-item">
               <router-link :to="{ name: 'reports' }" class="nav-link" :class="{ active: isSection('/reports') }">
                 <i class="nav-icon bi bi-bar-chart-line"></i>
-                <p>Reports</p>
+                <p>{{ $t("Reports") }}</p>
               </router-link>
             </li>
           </template>
 
           <!-- School structure (tree menu) -->
-          <li class="nav-header">SCHOOL</li>
+          <li class="nav-header">{{ $t("SCHOOL") }}</li>
           <li class="nav-item" :class="{ 'menu-open': schoolMenuOpen }">
             <a href="#" class="nav-link" :class="{ active: inSchoolSection }" @click.prevent="schoolMenuOpen = !schoolMenuOpen"
               :aria-expanded="schoolMenuOpen">
               <i class="nav-icon bi bi-mortarboard"></i>
               <p>
-                School Management
+                {{ $t("School Management") }}
                 <i class="nav-arrow bi bi-chevron-right"></i>
               </p>
             </a>
@@ -77,33 +77,33 @@
               <li v-for="item in SCHOOL_MENU" :key="item.name" class="nav-item">
                 <router-link :to="{ name: item.name }" class="nav-link" :class="{ active: isSection(item.path) }">
                   <i class="nav-icon bi" :class="item.icon"></i>
-                  <p>{{ item.label }}</p>
+                  <p>{{ $t(item.label) }}</p>
                 </router-link>
               </li>
             </ul>
           </li>
 
           <template v-if="adminMenu.length">
-            <li class="nav-header">ADMINISTRATION</li>
+            <li class="nav-header">{{ $t("ADMINISTRATION") }}</li>
             <li v-for="item in adminMenu" :key="item.name" class="nav-item">
               <router-link :to="{ name: item.name }" class="nav-link" :class="{ active: isSection(item.path) }">
                 <i class="nav-icon bi" :class="item.icon"></i>
-                <p>{{ item.label }}</p>
+                <p>{{ $t(item.label) }}</p>
               </router-link>
             </li>
           </template>
 
-          <li class="nav-header">ACCOUNT</li>
+          <li class="nav-header">{{ $t("ACCOUNT") }}</li>
           <li class="nav-item">
             <router-link :to="{ name: 'profile' }" class="nav-link" active-class="active">
               <i class="nav-icon bi bi-person-badge"></i>
-              <p>Profile</p>
+              <p>{{ $t("Profile") }}</p>
             </router-link>
           </li>
           <li class="nav-item">
             <a href="#" class="nav-link" @click.prevent="signOut">
               <i class="nav-icon bi bi-box-arrow-right text-danger"></i>
-              <p>Logout</p>
+              <p>{{ $t("Logout") }}</p>
             </a>
           </li>
         </ul>

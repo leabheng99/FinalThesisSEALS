@@ -39,6 +39,9 @@ services:
         working_dir: /app
         volumes:
             - ./vuejs-app:/app
+            # node_modules lives in a named volume: npm creates symlinks in node_modules/.bin,
+            # which a Windows bind mount rejects (EPERM). It is also much faster to read.
+            - school_node_modules:/app/node_modules
         ports:
             - "5273:5173"
         depends_on:
@@ -94,3 +97,4 @@ networks:
 volumes:
     school_mysql_data:
     school_vendor:
+    school_node_modules:

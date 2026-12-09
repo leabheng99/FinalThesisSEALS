@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Classroom Details"
+    <PageHeader :title="$t('Classroom Details')"
       :breadcrumbs="[{ label: 'Classrooms', to: { name: 'classrooms' } }, { label: classroom?.classroom_name || '...' }]" />
 
     <div class="app-content">
@@ -20,10 +20,10 @@
               <div class="card-body p-0">
                 <table class="table detail-table mb-0">
                   <tbody>
-                    <tr><th>Classroom Code</th><td>{{ classroom.classroom_code }}</td></tr>
-                    <tr><th>Classroom Name</th><td>{{ classroom.classroom_name }}</td></tr>
+                    <tr><th>{{ $t("Classroom Code") }}</th><td>{{ classroom.classroom_code }}</td></tr>
+                    <tr><th>{{ $t("Classroom Name") }}</th><td>{{ classroom.classroom_name }}</td></tr>
                     <tr>
-                      <th>Branch</th>
+                      <th>{{ $t("Branch") }}</th>
                       <td>
                         <template v-if="classroom.branch">
                           <router-link :to="{ name: 'branches.show', params: { id: classroom.branch.id } }">
@@ -33,26 +33,26 @@
                         </template>
                       </td>
                     </tr>
-                    <tr><th>Building</th><td>{{ classroom.building || "-" }}</td></tr>
-                    <tr><th>Floor</th><td>{{ classroom.floor || "-" }}</td></tr>
-                    <tr><th>Capacity</th><td>{{ classroom.capacity }} seats</td></tr>
-                    <tr><th>Current Students</th><td>{{ classroom.current_occupancy ?? 0 }} <span class="small text-secondary">(largest open class)</span></td></tr>
-                    <tr><th>Description</th><td style="white-space: pre-line">{{ classroom.description || "-" }}</td></tr>
-                    <tr><th>Created</th><td>{{ formatDateTime(classroom.created_at) }}</td></tr>
-                    <tr><th>Updated</th><td>{{ formatDateTime(classroom.updated_at) }}</td></tr>
+                    <tr><th>{{ $t("Building") }}</th><td>{{ classroom.building || "-" }}</td></tr>
+                    <tr><th>{{ $t("Floor") }}</th><td>{{ classroom.floor || "-" }}</td></tr>
+                    <tr><th>{{ $t("Capacity") }}</th><td>{{ $t("{n} seats", { n: classroom.capacity }) }}</td></tr>
+                    <tr><th>{{ $t("Current Students") }}</th><td>{{ classroom.current_occupancy ?? 0 }} <span class="small text-secondary">{{ $t("(largest open class)") }}</span></td></tr>
+                    <tr><th>{{ $t("Description") }}</th><td style="white-space: pre-line">{{ classroom.description || "-" }}</td></tr>
+                    <tr><th>{{ $t("Created") }}</th><td>{{ formatDateTime(classroom.created_at) }}</td></tr>
+                    <tr><th>{{ $t("Updated") }}</th><td>{{ formatDateTime(classroom.updated_at) }}</td></tr>
                   </tbody>
                 </table>
               </div>
               <div class="card-footer d-flex flex-wrap gap-2">
                 <router-link :to="{ name: 'classrooms' }" class="btn btn-outline-secondary me-auto">
-                  <i class="bi bi-arrow-left me-1"></i>Back
+                  <i class="bi bi-arrow-left me-1"></i>{{ $t("Back") }}
                 </router-link>
                 <template v-if="userStore.can('classrooms.manage')">
                   <router-link :to="{ name: 'classrooms.edit', params: { id } }" class="btn btn-secondary">
-                    <i class="bi bi-pencil me-1"></i>Edit
+                    <i class="bi bi-pencil me-1"></i>{{ $t("Edit") }}
                   </router-link>
                   <button type="button" class="btn btn-danger" :disabled="busy" @click="removeClassroom">
-                    <i class="bi bi-trash me-1"></i>Delete
+                    <i class="bi bi-trash me-1"></i>{{ $t("Delete") }}
                   </button>
                 </template>
               </div>
@@ -64,7 +64,7 @@
             <div class="small-box" :class="classroom.is_available ? 'text-bg-success' : 'text-bg-secondary'">
               <div class="inner">
                 <h3>{{ classroom.capacity }}</h3>
-                <p>{{ classroom.is_available ? "Available" : "Not available" }}</p>
+                <p>{{ $t(classroom.is_available ? "Available" : "Not available") }}</p>
               </div>
               <i class="small-box-icon bi" :class="classroom.is_available ? 'bi-check2-circle' : 'bi-x-circle'" aria-hidden="true"></i>
               <span class="small-box-footer">{{ availabilityReason }}</span>
@@ -73,17 +73,17 @@
             <!-- Quick status change (administrators) -->
             <div v-if="userStore.can('classrooms.manage')" class="card mb-4">
               <div class="card-header">
-                <h3 class="card-title">Change Status</h3>
+                <h3 class="card-title">{{ $t("Change Status") }}</h3>
               </div>
               <div class="card-body">
                 <div class="input-group">
-                  <select v-model="newStatus" class="form-select" :disabled="busy" aria-label="New status">
-                    <option v-for="s in CLASSROOM_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+                  <select v-model="newStatus" class="form-select" :disabled="busy" :aria-label="$t('New status')">
+                    <option v-for="s in CLASSROOM_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
                   </select>
                   <button type="button" class="btn btn-primary" :disabled="busy || newStatus === classroom.status"
                     @click="changeStatus">
                     <span v-if="busy" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    <template v-else>Update</template>
+                    <template v-else>{{ $t("Update") }}</template>
                   </button>
                 </div>
               </div>
@@ -95,25 +95,25 @@
         <template v-if="!loading && classroom">
           <div v-if="userStore.can('classes.view')" class="card mb-4">
             <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-              <h3 class="card-title me-auto"><i class="bi bi-easel me-1"></i>Classes in this room</h3>
+              <h3 class="card-title me-auto"><i class="bi bi-easel me-1"></i>{{ $t("Classes in this room") }}</h3>
               <router-link v-if="userStore.can('classes.manage')"
                 :to="{ name: 'classes.create', query: { branch_id: classroom.branch_id, classroom_id: classroom.id } }" class="btn btn-sm btn-success">
-                <i class="bi bi-plus-lg me-1"></i>Add Class
+                <i class="bi bi-plus-lg me-1"></i>{{ $t("Add Class") }}
               </router-link>
             </div>
             <div class="card-body table-responsive p-0">
               <table class="table table-sm table-hover mb-0">
-                <thead><tr><th>Class</th><th>Course</th><th>Teacher</th><th>Days / Time</th><th>Students</th><th class="text-center">Status</th></tr></thead>
+                <thead><tr><th>{{ $t("Class") }}</th><th>{{ $t("Course") }}</th><th>{{ $t("Teacher") }}</th><th>{{ $t("Days / Time") }}</th><th>{{ $t("Students") }}</th><th class="text-center">{{ $t("Status") }}</th></tr></thead>
                 <tbody>
                   <tr v-for="c in classroom.classes || []" :key="c.id">
                     <td><router-link :to="{ name: 'classes.show', params: { id: c.id } }">{{ c.class_name }}</router-link></td>
                     <td>{{ c.course?.course_name }}</td>
-                    <td>{{ c.teacher?.full_name || "-" }}</td>
+                    <td>{{ $t(c.teacher?.full_name || "-") }}</td>
                     <td>{{ daysLabel(c.days) }} {{ c.study_time || "" }}</td>
                     <td style="min-width: 140px"><CapacityBar :enrolled="c.enrolled_count" :capacity="Math.min(c.capacity, classroom.capacity)" /></td>
                     <td class="text-center"><StatusBadge type="class" :status="c.status" /></td>
                   </tr>
-                  <tr v-if="!(classroom.classes || []).length"><td colspan="6" class="text-center text-secondary py-3">No open class uses this room.</td></tr>
+                  <tr v-if="!(classroom.classes || []).length"><td colspan="6" class="text-center text-secondary py-3">{{ $t("No open class uses this room.") }}</td></tr>
                 </tbody>
               </table>
             </div>
@@ -122,15 +122,15 @@
           <div class="card mb-4">
             <div class="card-header d-flex flex-wrap gap-2 align-items-center">
               <h3 class="card-title me-auto">
-                <i class="bi bi-calendar-week me-1"></i>Teachers &amp; Teaching Hours
-                <small class="text-secondary">({{ classroom.schedules_count }} active session{{ classroom.schedules_count === 1 ? "" : "s" }})</small>
+                <i class="bi bi-calendar-week me-1"></i>{{ $t("Teachers & Teaching Hours") }}
+                <small class="text-secondary">{{ $t("({n} active session(s))", { n: classroom.schedules_count }) }}</small>
               </h3>
               <router-link :to="{ name: 'schedules', query: { classroom_id: classroom.id } }" class="btn btn-sm btn-outline-primary">
-                <i class="bi bi-calendar3 me-1"></i>Open in Teaching Schedule
+                <i class="bi bi-calendar3 me-1"></i>{{ $t("Open in Teaching Schedule") }}
               </router-link>
               <router-link v-if="userStore.can('schedules.manage')"
                 :to="{ name: 'schedules.create', query: { classroom_id: classroom.id } }" class="btn btn-sm btn-success">
-                <i class="bi bi-plus-lg me-1"></i>Add Session
+                <i class="bi bi-plus-lg me-1"></i>{{ $t("Add Session") }}
               </router-link>
             </div>
             <div class="card-body p-0">
@@ -140,7 +140,7 @@
           </div>
 
           <div v-if="activeSessions.length" class="card mb-4">
-            <div class="card-header"><h3 class="card-title">Weekly Timetable — {{ classroom.classroom_code }}</h3></div>
+            <div class="card-header"><h3 class="card-title">{{ $t("Weekly Timetable") }} — {{ classroom.classroom_code }}</h3></div>
             <div class="card-body">
               <WeeklyTimetable :schedules="activeSessions" :linkable="userStore.can('schedules.manage')" />
             </div>
@@ -152,6 +152,7 @@
 </template>
 
 <script setup>
+import { t } from "@/i18n";
 import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import CapacityBar from "@/components/includes/controls/CapacityBar.vue";
@@ -223,7 +224,7 @@ async function changeStatus() {
 async function removeClassroom() {
   const confirmed = await ConfirmModal({
     title: "Delete classroom?",
-    text: `Are you sure you want to delete "${classroom.value.classroom_name}"? This action cannot be undone.`,
+    text: t("Are you sure you want to delete \"{name}\"? This action cannot be undone.", { name: classroom.value.classroom_name }),
   });
   if (!confirmed) return;
 

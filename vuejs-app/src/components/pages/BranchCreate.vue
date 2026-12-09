@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Add Branch" :breadcrumbs="[{ label: 'Branches', to: { name: 'branches' } }, { label: 'Create' }]" />
+    <PageHeader :title="$t('Add Branch')" :breadcrumbs="[{ label: 'Branches', to: { name: 'branches' } }, { label: 'Create' }]" />
 
     <div class="app-content">
       <div class="container-fluid">

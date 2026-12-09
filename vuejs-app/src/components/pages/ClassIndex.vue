@@ -1,37 +1,37 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Classes & Student Lists" :breadcrumbs="[{ label: 'Students' }, { label: 'Classes' }]" />
+    <PageHeader :title="$t('Classes & Student Lists')" :breadcrumbs="[{ label: 'Students' }, { label: 'Classes' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
-        <CustomTablePaginated title="Classes" :columns="columns" :items="items" :loading="loading"
+        <CustomTablePaginated :title="$t('Classes')" :columns="columns" :items="items" :loading="loading"
           empty-text="No classes found." search-placeholder="Class code or name..."
           v-model:current-page="currentPage" v-model:page-size="pageSize" v-model:last-page="lastPage"
           v-model:total="total" v-model:keyword="keyword" @search="onSearch">
           <template #tools>
-            <select v-if="!userStore.branchScope" v-model="filters.branch_id" class="form-select" style="width: auto" aria-label="Branch">
-              <option value="">All branches</option>
+            <select v-if="!userStore.branchScope" v-model="filters.branch_id" class="form-select" style="width: auto" :aria-label="$t('Branch')">
+              <option value="">{{ $t("All branches") }}</option>
               <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.branch_name }}</option>
             </select>
-            <select v-model="filters.course_id" class="form-select" style="width: auto" aria-label="Course">
-              <option value="">All courses</option>
+            <select v-model="filters.course_id" class="form-select" style="width: auto" :aria-label="$t('Course')">
+              <option value="">{{ $t("All courses") }}</option>
               <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.course_name }}</option>
             </select>
-            <select v-model="filters.academic_term_id" class="form-select" style="width: auto" aria-label="Term">
-              <option value="">All terms</option>
+            <select v-model="filters.academic_term_id" class="form-select" style="width: auto" :aria-label="$t('Term')">
+              <option value="">{{ $t("All terms") }}</option>
               <option v-for="t in terms" :key="t.id" :value="t.id">{{ t.term_name }}</option>
             </select>
-            <select v-model="filters.status" class="form-select" style="width: auto" aria-label="Status">
-              <option value="">All statuses</option>
-              <option v-for="s in CLASS_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <select v-model="filters.status" class="form-select" style="width: auto" :aria-label="$t('Status')">
+              <option value="">{{ $t("All statuses") }}</option>
+              <option v-for="s in CLASS_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
             </select>
-            <select v-model="filters.availability" class="form-select" style="width: auto" aria-label="Seats">
-              <option value="">Any seats</option>
-              <option value="available">Seats available</option>
-              <option value="full">FULL</option>
+            <select v-model="filters.availability" class="form-select" style="width: auto" :aria-label="$t('Seats')">
+              <option value="">{{ $t("Any seats") }}</option>
+              <option value="available">{{ $t("Seats available") }}</option>
+              <option value="full">{{ $t("FULL") }}</option>
             </select>
             <router-link v-if="userStore.can('classes.manage')" :to="{ name: 'classes.create' }" class="btn btn-success text-nowrap">
-              <i class="bi bi-plus-lg me-1"></i>Add Class
+              <i class="bi bi-plus-lg me-1"></i>{{ $t("Add Class") }}
             </router-link>
           </template>
 
@@ -41,7 +41,7 @@
             <div class="small text-secondary">{{ item.class_code }} · {{ item.course?.course_name }}<template v-if="item.level"> – {{ item.level.level_name }}</template></div>
           </template>
           <template #cell-branch="{ item }">{{ item.branch?.branch_name }}</template>
-          <template #cell-classroom="{ item }">{{ item.classroom?.classroom_name || "-" }}</template>
+          <template #cell-classroom="{ item }">{{ $t(item.classroom?.classroom_name || "-") }}</template>
           <template #cell-time="{ item }">
             <div>{{ daysLabel(item.days) }}</div>
             <div class="small text-secondary">{{ item.study_time || "-" }}</div>
@@ -54,11 +54,11 @@
           <template #cell-status="{ item }"><StatusBadge type="class" :status="item.status" /></template>
           <template #cell-actions="{ item }">
             <div class="btn-group btn-group-sm">
-              <router-link :to="{ name: 'classes.show', params: { id: item.id } }" class="btn btn-outline-primary" title="Student list">
+              <router-link :to="{ name: 'classes.show', params: { id: item.id } }" class="btn btn-outline-primary" :title="$t('Student list')">
                 <i class="bi bi-list-ul"></i>
               </router-link>
               <router-link v-if="userStore.can('classes.manage')" :to="{ name: 'classes.edit', params: { id: item.id } }"
-                class="btn btn-outline-secondary" title="Edit">
+                class="btn btn-outline-secondary" :title="$t('Edit')">
                 <i class="bi bi-pencil"></i>
               </router-link>
             </div>

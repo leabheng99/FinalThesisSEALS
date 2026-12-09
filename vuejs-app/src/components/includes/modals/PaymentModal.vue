@@ -5,74 +5,74 @@
         <div class="modal-header" :class="mode === 'refund' ? 'text-bg-warning' : 'text-bg-success'">
           <h5 id="paymentModalTitle" class="modal-title">
             <i class="bi me-1" :class="mode === 'refund' ? 'bi-arrow-counterclockwise' : 'bi-cash-coin'"></i>
-            {{ mode === "refund" ? "Record Refund" : "Receive Payment" }}
+            {{ $t(mode === "refund" ? "Record Refund" : "Receive Payment") }}
           </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('Close')"></button>
         </div>
         <div v-if="enrollment" class="modal-body">
           <div class="border rounded p-2 mb-3 small bg-body-tertiary">
             <div class="fw-semibold">{{ enrollment.class?.class_name }}</div>
-            <div class="d-flex justify-content-between"><span>Total fee</span><span>{{ formatMoney(enrollment.total_fee) }}</span></div>
-            <div class="d-flex justify-content-between"><span>Paid so far</span><span>{{ formatMoney(enrollment.amount_paid) }}</span></div>
+            <div class="d-flex justify-content-between"><span>{{ $t("Total fee") }}</span><span>{{ formatMoney(enrollment.total_fee) }}</span></div>
+            <div class="d-flex justify-content-between"><span>{{ $t("Paid so far") }}</span><span>{{ formatMoney(enrollment.amount_paid) }}</span></div>
             <div class="d-flex justify-content-between fw-bold">
-              <span>Outstanding balance</span><span :class="enrollment.balance > 0 ? 'text-danger' : 'text-success'">{{ formatMoney(enrollment.balance) }}</span>
+              <span>{{ $t("Outstanding balance") }}</span><span :class="enrollment.balance > 0 ? 'text-danger' : 'text-success'">{{ formatMoney(enrollment.balance) }}</span>
             </div>
           </div>
 
           <div class="row g-3">
             <div class="col-6">
-              <label for="payAmount" class="form-label">Amount (USD) <span class="text-danger">*</span></label>
+              <label for="payAmount" class="form-label">{{ $t("Amount (USD)") }} <span class="text-danger">*</span></label>
               <div class="input-group has-validation">
                 <span class="input-group-text">$</span>
                 <input id="payAmount" v-model.number="form.amount" type="number" min="0.01" step="0.01" :max="maxAmount"
                   class="form-control" :class="{ 'is-invalid': !!errors.amount }" />
-                <div class="invalid-feedback">{{ errors.amount }}</div>
+                <div class="invalid-feedback">{{ $t(errors.amount) }}</div>
               </div>
               <div class="form-text">
-                Max {{ formatMoney(maxAmount) }}
-                <template v-if="mode === 'payment' && form.amount > 0 && form.amount < maxAmount"> · remaining after: {{ formatMoney(maxAmount - form.amount) }}</template>
+                {{ $t("Max {amount}", { amount: formatMoney(maxAmount) }) }}
+                <template v-if="mode === 'payment' && form.amount > 0 && form.amount < maxAmount"> {{ $t("· remaining after: {amount}", { amount: formatMoney(maxAmount - form.amount) }) }}</template>
               </div>
             </div>
             <div class="col-6">
-              <label for="payDate" class="form-label">Date <span class="text-danger">*</span></label>
+              <label for="payDate" class="form-label">{{ $t("Date") }} <span class="text-danger">*</span></label>
               <input id="payDate" v-model="form.payment_date" type="date" class="form-control" :max="today()"
                 :class="{ 'is-invalid': !!errors.payment_date }" />
-              <div class="invalid-feedback">{{ errors.payment_date }}</div>
+              <div class="invalid-feedback">{{ $t(errors.payment_date) }}</div>
             </div>
             <div class="col-12">
-              <label for="payMethod" class="form-label">Method <span class="text-danger">*</span></label>
+              <label for="payMethod" class="form-label">{{ $t("Method") }} <span class="text-danger">*</span></label>
               <select id="payMethod" v-model="form.method" class="form-select" :class="{ 'is-invalid': !!errors.method }">
-                <option v-for="m in PAYMENT_METHODS" :key="m.value" :value="m.value">{{ m.label }}</option>
+                <option v-for="m in PAYMENT_METHODS" :key="m.value" :value="m.value">{{ $t(m.label) }}</option>
               </select>
-              <div class="invalid-feedback">{{ errors.method }}</div>
+              <div class="invalid-feedback">{{ $t(errors.method) }}</div>
             </div>
             <div v-if="form.method !== 'cash'" class="col-12">
               <label for="payRef" class="form-label">
-                Transaction reference <span v-if="referenceRequired" class="text-danger">*</span>
+                {{ $t("Transaction reference") }} <span v-if="referenceRequired" class="text-danger">*</span>
               </label>
               <input id="payRef" v-model.trim="form.reference_no" class="form-control" maxlength="100"
                 :class="{ 'is-invalid': !!errors.reference_no }" />
-              <div class="invalid-feedback">{{ errors.reference_no }}</div>
+              <div class="invalid-feedback">{{ $t(errors.reference_no) }}</div>
             </div>
             <div v-if="mode === 'refund'" class="col-12">
-              <label for="payReason" class="form-label">Reason <span class="text-danger">*</span></label>
+              <label for="payReason" class="form-label">{{ $t("Reason") }} <span class="text-danger">*</span></label>
               <input id="payReason" v-model.trim="form.reason" class="form-control" maxlength="255" :class="{ 'is-invalid': !!errors.reason }" />
-              <div class="invalid-feedback">{{ errors.reason }}</div>
+              <div class="invalid-feedback">{{ $t(errors.reason) }}</div>
             </div>
             <div class="col-12">
-              <label for="payNote" class="form-label">Note</label>
+              <label for="payNote" class="form-label">{{ $t("Note") }}</label>
               <input id="payNote" v-model.trim="form.note" class="form-control" maxlength="1000" />
             </div>
           </div>
           <p v-if="mode === 'payment'" class="form-text mb-0 mt-3">
-            <i class="bi bi-receipt me-1"></i>An invoice is issued automatically and can be printed right away.
+            <i class="bi bi-receipt me-1"></i>{{ $t("An invoice is issued automatically and can be printed right away.") }}
           </p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ $t("Cancel") }}</button>
           <button type="submit" class="btn" :class="mode === 'refund' ? 'btn-warning' : 'btn-success'" :disabled="submitting">
             <span v-if="submitting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-            {{ mode === "refund" ? "Record refund" : "Receive payment" }}
+            {{ $t(mode === "refund" ? "Record refund" : "Receive payment") }}
           </button>
         </div>
       </form>

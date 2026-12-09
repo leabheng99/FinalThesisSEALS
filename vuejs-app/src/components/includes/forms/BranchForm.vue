@@ -3,67 +3,67 @@
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-4">
-          <label for="branchCode" class="form-label">Branch Code <span class="text-danger">*</span></label>
+          <label for="branchCode" class="form-label">{{ $t("Branch Code") }} <span class="text-danger">*</span></label>
           <input id="branchCode" v-model.trim="form.branch_code" type="text" class="form-control" maxlength="50"
-            placeholder="e.g. BR-001" :class="{ 'is-invalid': !!errors.branch_code }" />
-          <div class="invalid-feedback">{{ errors.branch_code }}</div>
+            :placeholder="$t('e.g. BR-001')" :class="{ 'is-invalid': !!errors.branch_code }" />
+          <div class="invalid-feedback">{{ $t(errors.branch_code) }}</div>
         </div>
         <div class="col-md-8">
-          <label for="branchName" class="form-label">Branch Name <span class="text-danger">*</span></label>
+          <label for="branchName" class="form-label">{{ $t("Branch Name") }} <span class="text-danger">*</span></label>
           <input id="branchName" v-model.trim="form.branch_name" type="text" class="form-control" maxlength="150"
             :class="{ 'is-invalid': !!errors.branch_name }" />
-          <div class="invalid-feedback">{{ errors.branch_name }}</div>
+          <div class="invalid-feedback">{{ $t(errors.branch_name) }}</div>
         </div>
         <div class="col-md-4">
-          <label for="branchManager" class="form-label">Branch Manager</label>
+          <label for="branchManager" class="form-label">{{ $t("Branch Manager") }}</label>
           <input id="branchManager" v-model.trim="form.manager_name" type="text" class="form-control" maxlength="150"
             :class="{ 'is-invalid': !!errors.manager_name }" />
-          <div class="invalid-feedback">{{ errors.manager_name }}</div>
+          <div class="invalid-feedback">{{ $t(errors.manager_name) }}</div>
         </div>
         <div class="col-md-4">
-          <label for="branchPhone" class="form-label">Phone <span class="text-danger">*</span></label>
+          <label for="branchPhone" class="form-label">{{ $t("Phone") }} <span class="text-danger">*</span></label>
           <input id="branchPhone" v-model.trim="form.phone" type="tel" class="form-control" maxlength="30"
-            placeholder="e.g. 012 345 678" :class="{ 'is-invalid': !!errors.phone }" />
-          <div class="invalid-feedback">{{ errors.phone }}</div>
+            :placeholder="$t('e.g. 012 345 678')" :class="{ 'is-invalid': !!errors.phone }" />
+          <div class="invalid-feedback">{{ $t(errors.phone) }}</div>
         </div>
         <div class="col-md-4">
-          <label for="branchEmail" class="form-label">Email</label>
+          <label for="branchEmail" class="form-label">{{ $t("Email") }}</label>
           <input id="branchEmail" v-model.trim="form.email" type="email" class="form-control" maxlength="150"
             :class="{ 'is-invalid': !!errors.email }" />
-          <div class="invalid-feedback">{{ errors.email }}</div>
+          <div class="invalid-feedback">{{ $t(errors.email) }}</div>
         </div>
         <div class="col-md-4">
-          <label for="branchCity" class="form-label">City</label>
+          <label for="branchCity" class="form-label">{{ $t("City") }}</label>
           <input id="branchCity" v-model.trim="form.city" type="text" class="form-control" maxlength="100"
             :class="{ 'is-invalid': !!errors.city }" />
-          <div class="invalid-feedback">{{ errors.city }}</div>
+          <div class="invalid-feedback">{{ $t(errors.city) }}</div>
         </div>
         <div class="col-12">
-          <label for="branchAddress" class="form-label">Address <span class="text-danger">*</span></label>
+          <label for="branchAddress" class="form-label">{{ $t("Address") }} <span class="text-danger">*</span></label>
           <textarea id="branchAddress" v-model.trim="form.address" rows="2" class="form-control" maxlength="1000"
             :class="{ 'is-invalid': !!errors.address }"></textarea>
-          <div class="invalid-feedback">{{ errors.address }}</div>
+          <div class="invalid-feedback">{{ $t(errors.address) }}</div>
         </div>
         <div class="col-12">
-          <label for="branchDescription" class="form-label">Description</label>
+          <label for="branchDescription" class="form-label">{{ $t("Description") }}</label>
           <textarea id="branchDescription" v-model.trim="form.description" rows="3" class="form-control"
             maxlength="2000" :class="{ 'is-invalid': !!errors.description }"></textarea>
-          <div class="invalid-feedback">{{ errors.description }}</div>
+          <div class="invalid-feedback">{{ $t(errors.description) }}</div>
         </div>
         <div class="col-md-4">
-          <label for="branchStatus" class="form-label">Status <span class="text-danger">*</span></label>
+          <label for="branchStatus" class="form-label">{{ $t("Status") }} <span class="text-danger">*</span></label>
           <select id="branchStatus" v-model="form.status" class="form-select" :class="{ 'is-invalid': !!errors.status }">
-            <option v-for="s in BRANCH_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <option v-for="s in BRANCH_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
           </select>
-          <div class="invalid-feedback">{{ errors.status }}</div>
+          <div class="invalid-feedback">{{ $t(errors.status) }}</div>
         </div>
       </div>
     </div>
     <div class="card-footer d-flex justify-content-between">
-      <router-link :to="cancelTo" class="btn btn-outline-secondary">Cancel</router-link>
+      <router-link :to="cancelTo" class="btn btn-outline-secondary">{{ $t("Cancel") }}</router-link>
       <button type="submit" class="btn btn-primary" :disabled="submitting">
         <span v-if="submitting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-        <i v-else class="bi bi-save me-1"></i>{{ submitting ? "Saving..." : submitLabel }}
+        <i v-else class="bi bi-save me-1"></i>{{ $t(submitting ? "Saving..." : submitLabel) }}
       </button>
     </div>
   </form>

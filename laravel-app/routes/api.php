@@ -28,6 +28,8 @@ Route::middleware(['auth:sanctum', 'enabled'])->group(function () {
     Route::post('/signout', [AuthController::class, 'signout']);
     Route::get('/verify', [AuthController::class, 'verify']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
+    Route::put('/profile/avatar', [AuthController::class, 'updateAvatar']);
+    Route::delete('/profile/avatar', [AuthController::class, 'deleteAvatar']);
     Route::put('/change/password', [AuthController::class, 'changePassword']);
 
     Route::get('/dashboard', [DashboardController::class, 'getSummary']);

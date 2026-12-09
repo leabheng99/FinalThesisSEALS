@@ -3,68 +3,68 @@
     <div class="modal-dialog modal-lg">
       <form class="modal-content" novalidate @submit.prevent="save">
         <div class="modal-header">
-          <h5 id="teacherModalTitle" class="modal-title">{{ form.id ? "Edit Teacher" : "Add Teacher" }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h5 id="teacherModalTitle" class="modal-title">{{ $t(form.id ? "Edit Teacher" : "Add Teacher") }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('Close')"></button>
         </div>
         <div class="modal-body">
           <div class="row g-3">
             <div class="col-md-4">
-              <label for="teacherCode" class="form-label">Teacher Code <span class="text-danger">*</span></label>
+              <label for="teacherCode" class="form-label">{{ $t("Teacher Code") }} <span class="text-danger">*</span></label>
               <input id="teacherCode" v-model.trim="form.teacher_code" type="text" class="form-control" maxlength="30"
-                placeholder="e.g. T001" :class="{ 'is-invalid': !!errors.teacher_code }" />
-              <div class="invalid-feedback">{{ errors.teacher_code }}</div>
+                :placeholder="$t('e.g. T001')" :class="{ 'is-invalid': !!errors.teacher_code }" />
+              <div class="invalid-feedback">{{ $t(errors.teacher_code) }}</div>
             </div>
             <div class="col-md-8">
-              <label for="teacherName" class="form-label">Full Name <span class="text-danger">*</span></label>
+              <label for="teacherName" class="form-label">{{ $t("Full Name") }} <span class="text-danger">*</span></label>
               <input id="teacherName" v-model.trim="form.full_name" type="text" class="form-control" maxlength="150"
                 :class="{ 'is-invalid': !!errors.full_name }" />
-              <div class="invalid-feedback">{{ errors.full_name }}</div>
+              <div class="invalid-feedback">{{ $t(errors.full_name) }}</div>
             </div>
             <div class="col-md-4">
-              <label for="teacherGender" class="form-label">Gender <span class="text-danger">*</span></label>
+              <label for="teacherGender" class="form-label">{{ $t("Gender") }} <span class="text-danger">*</span></label>
               <select id="teacherGender" v-model="form.gender" class="form-select" :class="{ 'is-invalid': !!errors.gender }">
-                <option v-for="g in GENDERS" :key="g.value" :value="g.value">{{ g.label }}</option>
+                <option v-for="g in GENDERS" :key="g.value" :value="g.value">{{ $t(g.label) }}</option>
               </select>
-              <div class="invalid-feedback">{{ errors.gender }}</div>
+              <div class="invalid-feedback">{{ $t(errors.gender) }}</div>
             </div>
             <div class="col-md-4">
-              <label for="teacherPhone" class="form-label">Phone <span class="text-danger">*</span></label>
+              <label for="teacherPhone" class="form-label">{{ $t("Phone") }} <span class="text-danger">*</span></label>
               <input id="teacherPhone" v-model.trim="form.phone" type="tel" class="form-control" maxlength="30"
                 :class="{ 'is-invalid': !!errors.phone }" />
-              <div class="invalid-feedback">{{ errors.phone }}</div>
+              <div class="invalid-feedback">{{ $t(errors.phone) }}</div>
             </div>
             <div class="col-md-4">
-              <label for="teacherEmail" class="form-label">Email</label>
+              <label for="teacherEmail" class="form-label">{{ $t("Email") }}</label>
               <input id="teacherEmail" v-model.trim="form.email" type="email" class="form-control" maxlength="150"
                 :class="{ 'is-invalid': !!errors.email }" />
-              <div class="invalid-feedback">{{ errors.email }}</div>
+              <div class="invalid-feedback">{{ $t(errors.email) }}</div>
             </div>
             <div class="col-12">
-              <label for="teacherAddress" class="form-label">Address</label>
+              <label for="teacherAddress" class="form-label">{{ $t("Address") }}</label>
               <input id="teacherAddress" v-model.trim="form.address" type="text" class="form-control" maxlength="1000"
                 :class="{ 'is-invalid': !!errors.address }" />
-              <div class="invalid-feedback">{{ errors.address }}</div>
+              <div class="invalid-feedback">{{ $t(errors.address) }}</div>
             </div>
             <div class="col-12">
-              <label for="teacherNote" class="form-label">Note</label>
+              <label for="teacherNote" class="form-label">{{ $t("Note") }}</label>
               <textarea id="teacherNote" v-model.trim="form.note" rows="2" class="form-control" maxlength="2000"
-                placeholder="e.g. qualifications, subjects" :class="{ 'is-invalid': !!errors.note }"></textarea>
-              <div class="invalid-feedback">{{ errors.note }}</div>
+                :placeholder="$t('e.g. qualifications, subjects')" :class="{ 'is-invalid': !!errors.note }"></textarea>
+              <div class="invalid-feedback">{{ $t(errors.note) }}</div>
             </div>
             <div class="col-md-4">
-              <label for="teacherStatus" class="form-label">Status <span class="text-danger">*</span></label>
+              <label for="teacherStatus" class="form-label">{{ $t("Status") }} <span class="text-danger">*</span></label>
               <select id="teacherStatus" v-model="form.status" class="form-select" :class="{ 'is-invalid': !!errors.status }">
-                <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+                <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
               </select>
-              <div class="invalid-feedback">{{ errors.status }}</div>
+              <div class="invalid-feedback">{{ $t(errors.status) }}</div>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ $t("Cancel") }}</button>
           <button type="submit" class="btn btn-primary" :disabled="submitting">
             <span v-if="submitting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-            {{ submitting ? "Saving..." : "Save" }}
+            {{ $t(submitting ? "Saving..." : "Save") }}
           </button>
         </div>
       </form>

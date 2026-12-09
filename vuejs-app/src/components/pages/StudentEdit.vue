@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Edit Student" :breadcrumbs="[
+    <PageHeader :title="$t('Edit Student')" :breadcrumbs="[
       { label: 'Students', to: { name: 'students' } },
       { label: student?.full_name || '...', to: { name: 'students.show', params: { id } } },
       { label: 'Edit' },

@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Add Class" :breadcrumbs="[{ label: 'Classes', to: { name: 'classes' } }, { label: 'Create' }]" />
+    <PageHeader :title="$t('Add Class')" :breadcrumbs="[{ label: 'Classes', to: { name: 'classes' } }, { label: 'Create' }]" />
     <div class="app-content">
       <div class="container-fluid">
         <ClassForm ref="formRef" :initial="initial" :submitting="submitting" submit-label="Create Class" @submit="save" />

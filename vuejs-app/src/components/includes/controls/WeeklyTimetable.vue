@@ -3,8 +3,8 @@
     <div class="timetable-grid">
       <div v-for="day in WEEKDAYS" :key="day.value" class="timetable-day" :class="{ 'is-today': day.value === today }">
         <div class="timetable-day-header">
-          {{ day.label }}
-          <span v-if="day.value === today" class="badge text-bg-primary ms-1">Today</span>
+          {{ $t(day.label) }}
+          <span v-if="day.value === today" class="badge text-bg-primary ms-1">{{ $t("Today") }}</span>
         </div>
         <div class="timetable-day-body">
           <component :is="linkable ? 'router-link' : 'div'" v-for="s in byDay[day.value]" :key="s.id"

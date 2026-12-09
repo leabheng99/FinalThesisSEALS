@@ -3,24 +3,24 @@
     <div class="modal-dialog modal-lg">
       <form class="modal-content" novalidate @submit.prevent="save">
         <div class="modal-header">
-          <h5 id="enrollModalTitle" class="modal-title"><i class="bi bi-journal-plus me-1"></i>Enroll {{ student?.full_name }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h5 id="enrollModalTitle" class="modal-title"><i class="bi bi-journal-plus me-1"></i>{{ $t("Enroll {name}", { name: student?.full_name }) }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('Close')"></button>
         </div>
         <div class="modal-body">
           <div class="row g-3 mb-3">
             <div class="col-md-4">
-              <label for="enrDate" class="form-label">Enrollment date <span class="text-danger">*</span></label>
+              <label for="enrDate" class="form-label">{{ $t("Enrollment date") }} <span class="text-danger">*</span></label>
               <input id="enrDate" v-model="enrollmentDate" type="date" class="form-control" :class="{ 'is-invalid': !!errors.enrollment_date }" />
-              <div class="invalid-feedback">{{ errors.enrollment_date }}</div>
+              <div class="invalid-feedback">{{ $t(errors.enrollment_date) }}</div>
             </div>
           </div>
           <EnrollmentFields v-if="visible" ref="fieldsRef" v-model="model" :branch-id="student?.branch_id" :errors="errors" />
-          <div v-if="errors.student_id" class="alert alert-danger mt-3 mb-0">{{ errors.student_id }}</div>
+          <div v-if="errors.student_id" class="alert alert-danger mt-3 mb-0">{{ $t(errors.student_id) }}</div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ $t("Cancel") }}</button>
           <button type="submit" class="btn btn-primary" :disabled="submitting">
-            <span v-if="submitting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Enroll
+            <span v-if="submitting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{ $t("Enroll") }}
           </button>
         </div>
       </form>

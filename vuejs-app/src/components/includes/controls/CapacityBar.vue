@@ -1,9 +1,9 @@
 <template>
-  <div class="capacity-bar" :title="`${enrolled} of ${capacity} seats taken`">
+  <div class="capacity-bar" :title="$t('{a} of {b} seats taken', { a: enrolled, b: capacity })">
     <div class="d-flex justify-content-between small mb-1">
       <span><strong>{{ enrolled }}</strong> / {{ capacity }}</span>
-      <span v-if="isFull" class="badge text-bg-danger">FULL</span>
-      <span v-else class="text-secondary">{{ capacity - enrolled }} left</span>
+      <span v-if="isFull" class="badge text-bg-danger">{{ $t("FULL") }}</span>
+      <span v-else class="text-secondary">{{ $t("{n} left", { n: capacity - enrolled }) }}</span>
     </div>
     <div class="progress" role="progressbar" :aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100" style="height: 6px">
       <div class="progress-bar" :class="barClass" :style="{ width: `${percent}%` }"></div>

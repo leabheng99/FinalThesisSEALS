@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Reports" :breadcrumbs="[{ label: 'Finance & Reports' }, { label: 'Reports' }]" />
+    <PageHeader :title="$t('Reports')" :breadcrumbs="[{ label: 'Finance & Reports' }, { label: 'Reports' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
@@ -8,7 +8,7 @@
         <ul class="nav nav-tabs mb-3 d-print-none" role="tablist">
           <li v-for="t in availableTabs" :key="t.key" class="nav-item" role="presentation">
             <button class="nav-link" :class="{ active: tab === t.key }" type="button" role="tab" @click="switchTab(t.key)">
-              <i class="bi me-1" :class="t.icon"></i>{{ t.label }}
+              <i class="bi me-1" :class="t.icon"></i>{{ $t(t.label) }}
             </button>
           </li>
         </ul>
@@ -18,91 +18,91 @@
           <div class="card-body">
             <div class="row g-2 align-items-end">
               <div v-if="current.dates" class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fFrom">{{ current.dateLabel }} from</label>
+                <label class="form-label small mb-1" for="fFrom">{{ $t("{label} from", { label: $t(current.dateLabel) }) }}</label>
                 <input id="fFrom" v-model="filters.date_from" type="date" class="form-control form-control-sm" />
               </div>
               <div v-if="current.dates" class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fTo">to</label>
+                <label class="form-label small mb-1" for="fTo">{{ $t("to") }}</label>
                 <input id="fTo" v-model="filters.date_to" type="date" class="form-control form-control-sm" :min="filters.date_from" />
               </div>
               <div v-if="!userStore.branchScope" class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fBranch">Branch</label>
+                <label class="form-label small mb-1" for="fBranch">{{ $t("Branch") }}</label>
                 <select id="fBranch" v-model="filters.branch_id" class="form-select form-select-sm">
-                  <option value="">All</option>
+                  <option value="">{{ $t("All") }}</option>
                   <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.branch_name }}</option>
                 </select>
               </div>
               <div class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fCourse">Course</label>
+                <label class="form-label small mb-1" for="fCourse">{{ $t("Course") }}</label>
                 <select id="fCourse" v-model="filters.course_id" class="form-select form-select-sm">
-                  <option value="">All</option>
+                  <option value="">{{ $t("All") }}</option>
                   <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.course_name }}</option>
                 </select>
               </div>
               <div class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fRoom">Classroom</label>
+                <label class="form-label small mb-1" for="fRoom">{{ $t("Classroom") }}</label>
                 <select id="fRoom" v-model="filters.classroom_id" class="form-select form-select-sm">
-                  <option value="">All</option>
+                  <option value="">{{ $t("All") }}</option>
                   <option v-for="r in filteredRooms" :key="r.id" :value="r.id">{{ r.classroom_code }} – {{ r.classroom_name }}</option>
                 </select>
               </div>
               <div class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fTerm">Term</label>
+                <label class="form-label small mb-1" for="fTerm">{{ $t("Term") }}</label>
                 <select id="fTerm" v-model="filters.academic_term_id" class="form-select form-select-sm">
-                  <option value="">All</option>
+                  <option value="">{{ $t("All") }}</option>
                   <option v-for="t in terms" :key="t.id" :value="t.id">{{ t.term_name }}</option>
                 </select>
               </div>
               <div v-if="tab === 'students'" class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fStatus">Enrollment status</label>
+                <label class="form-label small mb-1" for="fStatus">{{ $t("Enrollment status") }}</label>
                 <select id="fStatus" v-model="filters.status" class="form-select form-select-sm">
-                  <option value="">All</option>
-                  <option v-for="s in ENROLLMENT_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+                  <option value="">{{ $t("All") }}</option>
+                  <option v-for="s in ENROLLMENT_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
                 </select>
               </div>
               <div v-if="tab === 'capacity'" class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fClassStatus">Class status</label>
+                <label class="form-label small mb-1" for="fClassStatus">{{ $t("Class status") }}</label>
                 <select id="fClassStatus" v-model="filters.class_status" class="form-select form-select-sm">
-                  <option value="">All</option>
-                  <option v-for="s in CLASS_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+                  <option value="">{{ $t("All") }}</option>
+                  <option v-for="s in CLASS_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
                 </select>
               </div>
               <div v-if="tab === 'balances' || tab === 'students'" class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fPay">Payment status</label>
+                <label class="form-label small mb-1" for="fPay">{{ $t("Payment status") }}</label>
                 <select id="fPay" v-model="filters.payment_status" class="form-select form-select-sm">
-                  <option value="">All</option>
-                  <option v-for="s in PAYMENT_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+                  <option value="">{{ $t("All") }}</option>
+                  <option v-for="s in PAYMENT_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
                 </select>
               </div>
               <div v-if="tab === 'payments'" class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fGroup">Group by</label>
+                <label class="form-label small mb-1" for="fGroup">{{ $t("Group by") }}</label>
                 <select id="fGroup" v-model="filters.group" class="form-select form-select-sm">
-                  <option value="day">Day (daily report)</option>
-                  <option value="month">Month (monthly report)</option>
-                  <option value="year">Year (annual report)</option>
+                  <option value="day">{{ $t("Day (daily report)") }}</option>
+                  <option value="month">{{ $t("Month (monthly report)") }}</option>
+                  <option value="year">{{ $t("Year (annual report)") }}</option>
                 </select>
               </div>
               <div v-if="tab === 'payments' || tab === 'refunds'" class="col-6 col-md-2">
-                <label class="form-label small mb-1" for="fMethod">Method</label>
+                <label class="form-label small mb-1" for="fMethod">{{ $t("Method") }}</label>
                 <select id="fMethod" v-model="filters.method" class="form-select form-select-sm">
-                  <option value="">All</option>
-                  <option v-for="m in PAYMENT_METHODS" :key="m.value" :value="m.value">{{ m.label.split(" (")[0] }}</option>
+                  <option value="">{{ $t("All") }}</option>
+                  <option v-for="m in PAYMENT_METHODS" :key="m.value" :value="m.value">{{ $t(m.label.split(" (")[0]) }}</option>
                 </select>
               </div>
               <div class="col-12 col-md-3">
-                <label class="form-label small mb-1" for="fKeyword">Search</label>
+                <label class="form-label small mb-1" for="fKeyword">{{ $t("Search") }}</label>
                 <form class="input-group input-group-sm" @submit.prevent="reload(1)">
-                  <input id="fKeyword" v-model.trim="filters.keyword" type="search" class="form-control" placeholder="Name, ID, invoice..." />
-                  <button class="btn btn-outline-secondary" type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+                  <input id="fKeyword" v-model.trim="filters.keyword" type="search" class="form-control" :placeholder="$t('Name, ID, invoice...')" />
+                  <button class="btn btn-outline-secondary" type="submit" :aria-label="$t('Search')"><i class="bi bi-search"></i></button>
                 </form>
               </div>
               <div class="col-12 col-md d-flex gap-2 justify-content-md-end">
-                <button type="button" class="btn btn-sm btn-link" @click="resetFilters">Reset</button>
+                <button type="button" class="btn btn-sm btn-link" @click="resetFilters">{{ $t("Reset") }}</button>
                 <button type="button" class="btn btn-sm btn-outline-success" :disabled="exporting" @click="exportExcel">
-                  <span v-if="exporting" class="spinner-border spinner-border-sm me-1"></span><i v-else class="bi bi-file-earmark-excel me-1"></i>Excel
+                  <span v-if="exporting" class="spinner-border spinner-border-sm me-1"></span><i v-else class="bi bi-file-earmark-excel me-1"></i>{{ $t("Excel") }}
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="printing" @click="printReport">
-                  <i class="bi bi-printer me-1"></i>Print / PDF
+                  <i class="bi bi-printer me-1"></i>{{ $t("Print / PDF") }}
                 </button>
               </div>
             </div>
@@ -111,7 +111,7 @@
 
         <!-- Paper header -->
         <div class="print-only mb-2">
-          <h4 class="mb-0">{{ current.label }} report</h4>
+          <h4 class="mb-0">{{ $t("{label} report", { label: $t(current.label) }) }}</h4>
           <div class="small">{{ filterSummary }}</div>
         </div>
 
@@ -150,9 +150,9 @@
               <div class="card-header py-2"><h3 class="card-title small fw-bold">{{ b.title }}</h3></div>
               <ul class="list-group list-group-flush small">
                 <li v-for="r in b.rows" :key="r.key" class="list-group-item d-flex justify-content-between py-1">
-                  <span class="text-truncate me-2">{{ r.label }}</span><strong class="text-nowrap">{{ r.value }}</strong>
+                  <span class="text-truncate me-2">{{ $t(r.label) }}</span><strong class="text-nowrap">{{ r.value }}</strong>
                 </li>
-                <li v-if="!b.rows.length" class="list-group-item text-secondary py-1">No data</li>
+                <li v-if="!b.rows.length" class="list-group-item text-secondary py-1">{{ $t("No data") }}</li>
               </ul>
             </div>
           </div>
@@ -160,10 +160,10 @@
 
         <!-- Period table (daily / monthly / annual) -->
         <div v-if="tab === 'payments' && summary?.periods?.length" class="card mb-3">
-          <div class="card-header py-2"><h3 class="card-title small fw-bold">By {{ filters.group }}</h3></div>
+          <div class="card-header py-2"><h3 class="card-title small fw-bold">{{ $t("By {group}", { group: $t(filters.group) }) }}</h3></div>
           <div class="card-body table-responsive p-0">
             <table class="table table-sm table-striped mb-0">
-              <thead><tr><th>Period</th><th class="text-end">Transactions</th><th class="text-end">Collected</th><th class="text-end">Refunded</th><th class="text-end">Net</th></tr></thead>
+              <thead><tr><th>{{ $t("Period") }}</th><th class="text-end">{{ $t("Transactions") }}</th><th class="text-end">{{ $t("Collected") }}</th><th class="text-end">{{ $t("Refunded") }}</th><th class="text-end">{{ $t("Net") }}</th></tr></thead>
               <tbody>
                 <tr v-for="p in summary.periods" :key="p.period">
                   <td>{{ periodLabel(p.period) }}</td>
@@ -183,10 +183,10 @@
             <table class="table table-sm table-hover table-striped table-data mb-0">
               <thead>
                 <tr>
-                  <th class="text-center">No.</th>
+                  <th class="text-center">{{ $t("No.") }}</th>
                   <th v-for="c in current.columns" :key="c.label" :class="[c.align, { sortable: c.sort }]"
                     @click="c.sort && sortBy(c.sort)">
-                    {{ c.label }}
+                    {{ $t(c.label) }}
                     <i v-if="c.sort && sort.column === c.sort" class="bi" :class="sort.direction === 'asc' ? 'bi-caret-up-fill' : 'bi-caret-down-fill'"></i>
                   </th>
                 </tr>
@@ -201,17 +201,17 @@
                   </td>
                 </tr>
                 <tr v-if="!loading && rows.length === 0">
-                  <td :colspan="current.columns.length + 1" class="text-center text-secondary py-5">No records match the filters.</td>
+                  <td :colspan="current.columns.length + 1" class="text-center text-secondary py-5">{{ $t("No records match the filters.") }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2 d-print-none">
             <div class="small text-secondary d-flex align-items-center gap-2">
-              <select v-model.number="perPage" class="form-select form-select-sm" style="width: auto" aria-label="Rows per page" @change="reload(1)">
+              <select v-model.number="perPage" class="form-select form-select-sm" style="width: auto" :aria-label="$t('Rows per page')" @change="reload(1)">
                 <option v-for="n in [10, 25, 50, 100]" :key="n" :value="n">{{ n }}</option>
               </select>
-              {{ meta.total }} record(s)
+              {{ $t("{n} record(s)", { n: meta.total }) }}
             </div>
             <div class="btn-group btn-group-sm">
               <button class="btn btn-outline-secondary" :disabled="meta.current_page <= 1" @click="reload(meta.current_page - 1)"><i class="bi bi-chevron-left"></i></button>
@@ -220,7 +220,7 @@
             </div>
           </div>
           <div v-if="loading" class="card-loading-overlay">
-            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">{{ $t("Loading...") }}</span></div>
           </div>
         </div>
       </div>
@@ -240,6 +240,7 @@ import { apiBalanceReport, apiClassCapacityReport, apiPaymentReport, apiStudentR
 import { apiGetTermOptions } from "@/functions/api/term";
 import { exportXlsx } from "@/functions/exportXlsx";
 import { firstDayOfMonth, formatDate, formatMoney, formatNumber, today } from "@/functions/format";
+import { formatMonthYear } from "@/i18n";
 import {
   CLASS_STATUSES, ENROLLMENT_STATUSES, getStatusMeta, labelOf, PAYMENT_METHODS, PAYMENT_STATUSES,
 } from "@/functions/status";
@@ -467,7 +468,7 @@ function display(column, row) {
 
 function periodLabel(period) {
   if (filters.group === "day") return formatDate(period);
-  if (filters.group === "month") return new Date(`${period}-01T00:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  if (filters.group === "month") return formatMonthYear(new Date(`${period}-01T00:00:00`));
   return period;
 }
 

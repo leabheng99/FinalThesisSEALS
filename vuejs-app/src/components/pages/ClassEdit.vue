@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Edit Class" :breadcrumbs="[
+    <PageHeader :title="$t('Edit Class')" :breadcrumbs="[
       { label: 'Classes', to: { name: 'classes' } },
       { label: schoolClass?.class_name || '...', to: { name: 'classes.show', params: { id } } },
       { label: 'Edit' },
@@ -10,8 +10,7 @@
         <LoadingState v-if="loading" />
         <template v-else-if="schoolClass">
           <div v-if="schoolClass.enrolled_count > 0" class="alert alert-info">
-            <i class="bi bi-info-circle me-1"></i>{{ schoolClass.enrolled_count }} student(s) are enrolled: the branch and course
-            can no longer change, and the capacity cannot go below {{ schoolClass.enrolled_count }}.
+            <i class="bi bi-info-circle me-1"></i>{{ $t("{n} student(s) are enrolled: the branch and course can no longer change, and the capacity cannot go below {n}.", { n: schoolClass.enrolled_count }) }}
           </div>
           <ClassForm ref="formRef" :initial="schoolClass" :submitting="submitting" submit-label="Update Class"
             :cancel-to="{ name: 'classes.show', params: { id } }" @submit="save" />

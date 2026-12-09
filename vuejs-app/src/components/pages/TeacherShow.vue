@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Teacher Details"
+    <PageHeader :title="$t('Teacher Details')"
       :breadcrumbs="[{ label: 'Teachers', to: { name: 'teachers' } }, { label: teacher?.full_name || '...' }]" />
 
     <div class="app-content">
@@ -18,23 +18,23 @@
                 <div class="card-body p-0">
                   <table class="table detail-table mb-0">
                     <tbody>
-                      <tr><th>Teacher Code</th><td>{{ teacher.teacher_code }}</td></tr>
-                      <tr><th>Gender</th><td>{{ genderLabel }}</td></tr>
-                      <tr><th>Phone</th><td>{{ teacher.phone }}</td></tr>
-                      <tr><th>Email</th><td>{{ teacher.email || "-" }}</td></tr>
-                      <tr><th>Address</th><td>{{ teacher.address || "-" }}</td></tr>
-                      <tr><th>Note</th><td style="white-space: pre-line">{{ teacher.note || "-" }}</td></tr>
-                      <tr><th>Active Sessions</th><td>{{ teacher.schedules_count }}</td></tr>
-                      <tr><th>Teaching Hours / Week</th><td>{{ weeklyHours }}</td></tr>
+                      <tr><th>{{ $t("Teacher Code") }}</th><td>{{ teacher.teacher_code }}</td></tr>
+                      <tr><th>{{ $t("Gender") }}</th><td>{{ genderLabel }}</td></tr>
+                      <tr><th>{{ $t("Phone") }}</th><td>{{ teacher.phone }}</td></tr>
+                      <tr><th>{{ $t("Email") }}</th><td>{{ teacher.email || "-" }}</td></tr>
+                      <tr><th>{{ $t("Address") }}</th><td>{{ teacher.address || "-" }}</td></tr>
+                      <tr><th>{{ $t("Note") }}</th><td style="white-space: pre-line">{{ teacher.note || "-" }}</td></tr>
+                      <tr><th>{{ $t("Active Sessions") }}</th><td>{{ teacher.schedules_count }}</td></tr>
+                      <tr><th>{{ $t("Teaching Hours / Week") }}</th><td>{{ weeklyHours }}</td></tr>
                     </tbody>
                   </table>
                 </div>
                 <div class="card-footer d-flex flex-wrap gap-2">
                   <router-link :to="{ name: 'teachers' }" class="btn btn-outline-secondary me-auto">
-                    <i class="bi bi-arrow-left me-1"></i>Back
+                    <i class="bi bi-arrow-left me-1"></i>{{ $t("Back") }}
                   </router-link>
                   <button v-if="userStore.can('teachers.manage')" type="button" class="btn btn-secondary" @click="formModal.open(teacher)">
-                    <i class="bi bi-pencil me-1"></i>Edit
+                    <i class="bi bi-pencil me-1"></i>{{ $t("Edit") }}
                   </button>
                 </div>
               </div>
@@ -43,10 +43,10 @@
             <div class="col-lg-8">
               <div class="card mb-4">
                 <div class="card-header d-flex align-items-center">
-                  <h3 class="card-title me-auto">Teaching Sessions</h3>
+                  <h3 class="card-title me-auto">{{ $t("Teaching Sessions") }}</h3>
                   <router-link v-if="userStore.can('schedules.manage') && teacher.status === 'active'"
                     :to="{ name: 'schedules.create', query: { teacher_id: teacher.id } }" class="btn btn-sm btn-success">
-                    <i class="bi bi-plus-lg me-1"></i>Add Session
+                    <i class="bi bi-plus-lg me-1"></i>{{ $t("Add Session") }}
                   </router-link>
                 </div>
                 <div class="card-body p-0">
@@ -58,7 +58,7 @@
           </div>
 
           <div class="card mb-4">
-            <div class="card-header"><h3 class="card-title">Weekly Timetable</h3></div>
+            <div class="card-header"><h3 class="card-title">{{ $t("Weekly Timetable") }}</h3></div>
             <div class="card-body">
               <WeeklyTimetable :schedules="activeSessions" :linkable="userStore.can('schedules.manage')" />
             </div>

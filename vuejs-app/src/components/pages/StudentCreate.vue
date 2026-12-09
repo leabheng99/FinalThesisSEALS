@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Register Student" :breadcrumbs="[{ label: 'Students', to: { name: 'students' } }, { label: 'Register' }]" />
+    <PageHeader :title="$t('Register Student')" :breadcrumbs="[{ label: 'Students', to: { name: 'students' } }, { label: 'Register' }]" />
     <div class="app-content">
       <div class="container-fluid">
         <StudentForm ref="formRef" :submitting="submitting" submit-label="Register" @submit="save">
@@ -9,8 +9,8 @@
               <hr />
               <div class="form-check form-switch mb-3">
                 <input id="enrollNow" v-model="enrollNow" class="form-check-input" type="checkbox" />
-                <label class="form-check-label fw-semibold" for="enrollNow">Enroll in a class now</label>
-                <div class="form-text">The student and the enrollment are saved together — if the class is full, nothing is saved.</div>
+                <label class="form-check-label fw-semibold" for="enrollNow">{{ $t("Enroll in a class now") }}</label>
+                <div class="form-text">{{ $t("The student and the enrollment are saved together — if the class is full, nothing is saved.") }}</div>
               </div>
               <EnrollmentFields v-if="enrollNow" ref="enrollRef" v-model="enrollment" :branch-id="branchId" :errors="enrollErrors" />
             </template>

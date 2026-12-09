@@ -2,12 +2,12 @@
   <!-- 24-hour time picker (hour + minute) — avoids AM/PM mistakes of the native time input -->
   <div class="input-group has-validation time-select">
     <select :id="id" v-model="hour" class="form-select time-hour" :class="{ 'is-invalid': invalid }" :aria-label="`${label} hour`">
-      <option value="" disabled>Hour</option>
-      <option v-for="h in HOURS" :key="h.value" :value="h.value">{{ h.label }}</option>
+      <option value="" disabled>{{ $t("Hour") }}</option>
+      <option v-for="h in HOURS" :key="h.value" :value="h.value">{{ $t(h.label) }}</option>
     </select>
     <span class="input-group-text">:</span>
     <select v-model="minute" class="form-select" :class="{ 'is-invalid': invalid }" :aria-label="`${label} minute`">
-      <option value="" disabled>Min</option>
+      <option value="" disabled>{{ $t("Min") }}</option>
       <option v-for="m in minutes" :key="m" :value="m">{{ m }}</option>
     </select>
     <slot></slot>

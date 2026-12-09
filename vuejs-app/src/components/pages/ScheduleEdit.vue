@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Edit Teaching Session"
+    <PageHeader :title="$t('Edit Teaching Session')"
       :breadcrumbs="[{ label: 'Teaching Schedule', to: { name: 'schedules' } }, { label: 'Edit' }]" />
 
     <div class="app-content">
@@ -10,7 +10,7 @@
           submit-label="Update Session" @submit="save">
           <template #extra-actions>
             <button type="button" class="btn btn-outline-danger" :disabled="submitting || deleting" @click="remove">
-              <i class="bi bi-trash me-1"></i>Delete
+              <i class="bi bi-trash me-1"></i>{{ $t("Delete") }}
             </button>
           </template>
         </ScheduleForm>
@@ -20,6 +20,7 @@
 </template>
 
 <script setup>
+import { t } from "@/i18n";
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import LoadingState from "@/components/includes/controls/LoadingState.vue";
@@ -63,7 +64,7 @@ async function remove() {
   const s = schedule.value;
   const confirmed = await ConfirmModal({
     title: "Delete teaching session?",
-    text: `${s.course?.course_name} with ${s.teacher?.full_name} (${s.days_label} ${s.start_time}–${s.end_time}) will be removed.`,
+    text: t("{p1} with {p2} ({p3} {p4}–{p5}) will be removed.", { p1: s.course?.course_name, p2: s.teacher?.full_name, p3: s.days_label, p4: s.start_time, p5: s.end_time }),
   });
   if (!confirmed) return;
 

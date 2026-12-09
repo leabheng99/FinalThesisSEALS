@@ -3,15 +3,15 @@
     <!-- Toolbar (never printed) -->
     <div class="toolbar d-print-none">
       <div class="container d-flex flex-wrap align-items-center gap-2 py-2">
-        <button type="button" class="btn btn-sm btn-outline-secondary" @click="goBack"><i class="bi bi-arrow-left me-1"></i>Back</button>
-        <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="Paper size">
+        <button type="button" class="btn btn-sm btn-outline-secondary" @click="goBack"><i class="bi bi-arrow-left me-1"></i>{{ $t("Back") }}</button>
+        <div class="btn-group btn-group-sm ms-auto" role="group" :aria-label="$t('Paper size')">
           <template v-for="f in FORMATS" :key="f.value">
             <input :id="`fmt-${f.value}`" v-model="format" type="radio" class="btn-check" :value="f.value" />
-            <label class="btn btn-outline-primary" :for="`fmt-${f.value}`">{{ f.label }}</label>
+            <label class="btn btn-outline-primary" :for="`fmt-${f.value}`">{{ $t(f.label) }}</label>
           </template>
         </div>
         <button type="button" class="btn btn-sm btn-primary" :disabled="!invoice" @click="print">
-          <i class="bi bi-printer me-1"></i>Print / Save PDF
+          <i class="bi bi-printer me-1"></i>{{ $t("Print / Save PDF") }}
         </button>
       </div>
     </div>
@@ -21,11 +21,11 @@
 
     <!-- Layout follows the school's paper receipt -->
     <article v-else-if="invoice" class="invoice">
-      <div v-if="invoice.status === 'void'" class="void-stamp" aria-label="Void invoice">VOID</div>
-      <div v-if="!consistent" class="alert alert-danger d-print-none small">Warning: this invoice's totals do not match its payment.</div>
+      <div v-if="invoice.status === 'void'" class="void-stamp" :aria-label="$t('Void invoice')">{{ $t("VOID") }}</div>
+      <div v-if="!consistent" class="alert alert-danger d-print-none small">{{ $t("Warning: this invoice's totals do not match its payment.") }}</div>
 
       <header class="head">
-        <img v-if="logo" :src="logo" alt="School logo" class="logo" />
+        <img v-if="logo" :src="logo" :alt="$t('School logo')" class="logo" />
         <div class="school">{{ s.school.name }}</div>
         <div v-if="s.school.name_kh" class="school-kh">{{ s.school.name_kh }}</div>
         <div class="title">INVOICE / វិក្កយបត្រ</div>
@@ -101,11 +101,11 @@
       <div class="sig-labels">
         <div>
           <div class="kh-italic">ហត្ថលេខា និងឈ្មោះអ្នកលក់</div>
-          <div class="en-italic">Seller's Signature Name</div>
+          <div class="en-italic">{{ $t("Seller's Signature Name") }}</div>
         </div>
         <div>
           <div class="kh-italic">ហត្ថលេខា និងឈ្មោះសិស្ស</div>
-          <div class="en-italic">Student's Signature Name</div>
+          <div class="en-italic">{{ $t("Student's Signature Name") }}</div>
         </div>
       </div>
 

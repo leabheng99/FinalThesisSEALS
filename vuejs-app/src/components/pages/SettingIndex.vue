@@ -1,71 +1,71 @@
 <template>
   <main class="app-main">
-    <PageHeader title="School Settings" :breadcrumbs="[{ label: 'Administration' }, { label: 'Settings' }]" />
+    <PageHeader :title="$t('School Settings')" :breadcrumbs="[{ label: 'Administration' }, { label: 'Settings' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
         <LoadingState v-if="loading" />
         <form v-else class="card card-primary card-outline" novalidate @submit.prevent="save">
-          <div class="card-header"><h3 class="card-title">School information printed on invoices</h3></div>
+          <div class="card-header"><h3 class="card-title">{{ $t("School information printed on invoices") }}</h3></div>
           <div class="card-body">
             <div class="row g-3">
               <div class="col-md-6">
-                <label for="sName" class="form-label">School name <span class="text-danger">*</span></label>
+                <label for="sName" class="form-label">{{ $t("School name") }} <span class="text-danger">*</span></label>
                 <input id="sName" v-model.trim="form.school_name" class="form-control" maxlength="150" :class="{ 'is-invalid': !!errors.school_name }" />
-                <div class="invalid-feedback">{{ errors.school_name }}</div>
+                <div class="invalid-feedback">{{ $t(errors.school_name) }}</div>
               </div>
               <div class="col-md-6">
-                <label for="sNameKh" class="form-label">School name (Khmer)</label>
+                <label for="sNameKh" class="form-label">{{ $t("School name (Khmer)") }}</label>
                 <input id="sNameKh" v-model.trim="form.school_name_kh" class="form-control" maxlength="150" />
               </div>
               <div class="col-md-4">
-                <label for="sPhone" class="form-label">Phone</label>
+                <label for="sPhone" class="form-label">{{ $t("Phone") }}</label>
                 <input id="sPhone" v-model.trim="form.school_phone" class="form-control" maxlength="50" />
               </div>
               <div class="col-md-4">
-                <label for="sEmail" class="form-label">Email</label>
+                <label for="sEmail" class="form-label">{{ $t("Email") }}</label>
                 <input id="sEmail" v-model.trim="form.school_email" type="email" class="form-control" maxlength="150" :class="{ 'is-invalid': !!errors.school_email }" />
-                <div class="invalid-feedback">{{ errors.school_email }}</div>
+                <div class="invalid-feedback">{{ $t(errors.school_email) }}</div>
               </div>
               <div class="col-md-4">
-                <label for="sRate" class="form-label">Exchange rate <span class="text-danger">*</span></label>
+                <label for="sRate" class="form-label">{{ $t("Exchange rate") }} <span class="text-danger">*</span></label>
                 <div class="input-group has-validation">
                   <span class="input-group-text">$1 =</span>
                   <input id="sRate" v-model.number="form.exchange_rate" type="number" min="1" step="1" class="form-control" :class="{ 'is-invalid': !!errors.exchange_rate }" />
                   <span class="input-group-text">៛</span>
-                  <div class="invalid-feedback">{{ errors.exchange_rate }}</div>
+                  <div class="invalid-feedback">{{ $t(errors.exchange_rate) }}</div>
                 </div>
-                <div class="form-text">Each invoice keeps the rate of the day it was issued.</div>
+                <div class="form-text">{{ $t("Each invoice keeps the rate of the day it was issued.") }}</div>
               </div>
               <div class="col-12">
-                <label for="sAddress" class="form-label">Address</label>
+                <label for="sAddress" class="form-label">{{ $t("Address") }}</label>
                 <input id="sAddress" v-model.trim="form.school_address" class="form-control" maxlength="500" />
-                <div class="form-text">Invoices show the branch address and phone first; these are the fallback.</div>
+                <div class="form-text">{{ $t("Invoices show the branch address and phone first; these are the fallback.") }}</div>
               </div>
               <div class="col-md-6">
-                <label for="sNote" class="form-label">Invoice note (Khmer)</label>
+                <label for="sNote" class="form-label">{{ $t("Invoice note (Khmer)") }}</label>
                 <input id="sNote" v-model.trim="form.invoice_note" class="form-control" maxlength="500" />
               </div>
               <div class="col-md-6">
-                <label for="sNoteEn" class="form-label">Invoice note (English)</label>
+                <label for="sNoteEn" class="form-label">{{ $t("Invoice note (English)") }}</label>
                 <input id="sNoteEn" v-model.trim="form.invoice_note_en" class="form-control" maxlength="500" />
               </div>
               <div class="col-md-6">
-                <label for="sLogo" class="form-label">Logo (PNG / JPEG / WEBP, max 300 KB)</label>
+                <label for="sLogo" class="form-label">{{ $t("Logo (PNG / JPEG / WEBP, max 300 KB)") }}</label>
                 <input id="sLogo" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" :class="{ 'is-invalid': !!errors.school_logo }"
                   @change="pickLogo" />
-                <div class="invalid-feedback">{{ errors.school_logo }}</div>
+                <div class="invalid-feedback">{{ $t(errors.school_logo) }}</div>
               </div>
               <div class="col-md-6 d-flex align-items-end gap-3">
-                <img v-if="form.school_logo" :src="form.school_logo" alt="Logo preview" class="border rounded p-1" style="max-height: 80px; max-width: 200px" />
-                <button v-if="form.school_logo" type="button" class="btn btn-sm btn-outline-danger" @click="form.school_logo = null">Remove logo</button>
+                <img v-if="form.school_logo" :src="form.school_logo" :alt="$t('Logo preview')" class="border rounded p-1" style="max-height: 80px; max-width: 200px" />
+                <button v-if="form.school_logo" type="button" class="btn btn-sm btn-outline-danger" @click="form.school_logo = null">{{ $t("Remove logo") }}</button>
               </div>
             </div>
           </div>
           <div class="card-footer text-end">
             <button type="submit" class="btn btn-primary" :disabled="saving">
               <span v-if="saving" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-              <i v-else class="bi bi-save me-1"></i>Save settings
+              <i v-else class="bi bi-save me-1"></i>{{ $t("Save settings") }}
             </button>
           </div>
         </form>

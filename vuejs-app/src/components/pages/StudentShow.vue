@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Student Details" :breadcrumbs="[{ label: 'Students', to: { name: 'students' } }, { label: student?.full_name || '...' }]" />
+    <PageHeader :title="$t('Student Details')" :breadcrumbs="[{ label: 'Students', to: { name: 'students' } }, { label: student?.full_name || '...' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
@@ -22,21 +22,21 @@
                 </div>
                 <table class="table table-sm detail-table mb-0">
                   <tbody>
-                    <tr><th>Branch</th><td>{{ student.branch?.branch_name }}</td></tr>
-                    <tr><th>Gender</th><td class="text-capitalize">{{ student.gender }}</td></tr>
-                    <tr><th>Date of Birth</th><td>{{ formatDate(student.date_of_birth) }}</td></tr>
-                    <tr><th>Phone</th><td>{{ student.phone || "-" }}</td></tr>
-                    <tr><th>Address</th><td>{{ student.address || "-" }}</td></tr>
-                    <tr><th>Guardian</th><td>{{ student.guardian_name || "-" }}<span v-if="student.guardian_relationship" class="text-secondary"> ({{ student.guardian_relationship }})</span></td></tr>
-                    <tr><th>Guardian Phone</th><td>{{ student.guardian_phone || "-" }}</td></tr>
-                    <tr><th>Registered</th><td>{{ formatDate(student.registration_date) }}</td></tr>
-                    <tr v-if="student.note"><th>Note</th><td style="white-space: pre-line">{{ student.note }}</td></tr>
+                    <tr><th>{{ $t("Branch") }}</th><td>{{ student.branch?.branch_name }}</td></tr>
+                    <tr><th>{{ $t("Gender") }}</th><td class="text-capitalize">{{ student.gender }}</td></tr>
+                    <tr><th>{{ $t("Date of Birth") }}</th><td>{{ formatDate(student.date_of_birth) }}</td></tr>
+                    <tr><th>{{ $t("Phone") }}</th><td>{{ student.phone || "-" }}</td></tr>
+                    <tr><th>{{ $t("Address") }}</th><td>{{ student.address || "-" }}</td></tr>
+                    <tr><th>{{ $t("Guardian") }}</th><td>{{ student.guardian_name || "-" }}<span v-if="student.guardian_relationship" class="text-secondary"> ({{ student.guardian_relationship }})</span></td></tr>
+                    <tr><th>{{ $t("Guardian Phone") }}</th><td>{{ student.guardian_phone || "-" }}</td></tr>
+                    <tr><th>{{ $t("Registered") }}</th><td>{{ formatDate(student.registration_date) }}</td></tr>
+                    <tr v-if="student.note"><th>{{ $t("Note") }}</th><td style="white-space: pre-line">{{ student.note }}</td></tr>
                   </tbody>
                 </table>
                 <div class="card-footer d-flex flex-wrap gap-2">
-                  <router-link :to="{ name: 'students' }" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</router-link>
+                  <router-link :to="{ name: 'students' }" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>{{ $t("Back") }}</router-link>
                   <template v-if="userStore.can('students.manage')">
-                    <router-link :to="{ name: 'students.edit', params: { id } }" class="btn btn-sm btn-secondary"><i class="bi bi-pencil me-1"></i>Edit</router-link>
+                    <router-link :to="{ name: 'students.edit', params: { id } }" class="btn btn-sm btn-secondary"><i class="bi bi-pencil me-1"></i>{{ $t("Edit") }}</router-link>
                     <button v-if="student.enrollments.length === 0" type="button" class="btn btn-sm btn-outline-danger" @click="removeStudent">
                       <i class="bi bi-trash"></i>
                     </button>
@@ -46,10 +46,10 @@
 
               <div v-if="canSeeMoney" class="card mb-4">
                 <div class="card-body">
-                  <div class="d-flex justify-content-between"><span>Total fees</span><strong>{{ formatMoney(totals.fee) }}</strong></div>
-                  <div class="d-flex justify-content-between"><span>Paid</span><strong class="text-success">{{ formatMoney(totals.paid) }}</strong></div>
+                  <div class="d-flex justify-content-between"><span>{{ $t("Total fees") }}</span><strong>{{ formatMoney(totals.fee) }}</strong></div>
+                  <div class="d-flex justify-content-between"><span>{{ $t("Paid") }}</span><strong class="text-success">{{ formatMoney(totals.paid) }}</strong></div>
                   <div class="d-flex justify-content-between border-top mt-2 pt-2">
-                    <span>Outstanding</span><strong :class="totals.balance > 0 ? 'text-danger' : ''">{{ formatMoney(totals.balance) }}</strong>
+                    <span>{{ $t("Outstanding") }}</span><strong :class="totals.balance > 0 ? 'text-danger' : ''">{{ formatMoney(totals.balance) }}</strong>
                   </div>
                 </div>
               </div>
@@ -59,26 +59,26 @@
               <!-- Enrollments -->
               <div class="card mb-4">
                 <div class="card-header d-flex align-items-center">
-                  <h3 class="card-title me-auto"><i class="bi bi-journal-bookmark me-1"></i>Enrollments</h3>
+                  <h3 class="card-title me-auto"><i class="bi bi-journal-bookmark me-1"></i>{{ $t("Enrollments") }}</h3>
                   <button v-if="userStore.can('enrollments.manage') && student.status === 'active'" type="button" class="btn btn-sm btn-success"
                     @click="enrollModal.open(student)">
-                    <i class="bi bi-plus-lg me-1"></i>Enroll in class
+                    <i class="bi bi-plus-lg me-1"></i>{{ $t("Enroll in class") }}
                   </button>
                 </div>
                 <div class="card-body table-responsive p-0">
                   <table class="table table-hover table-data mb-0">
                     <thead>
                       <tr>
-                        <th>Class</th>
-                        <th>Dates</th>
-                        <th class="text-center">Status</th>
+                        <th>{{ $t("Class") }}</th>
+                        <th>{{ $t("Dates") }}</th>
+                        <th class="text-center">{{ $t("Status") }}</th>
                         <template v-if="canSeeMoney">
-                          <th class="text-end">Fee</th>
-                          <th class="text-end">Paid</th>
-                          <th class="text-end">Balance</th>
-                          <th class="text-center">Payment</th>
+                          <th class="text-end">{{ $t("Fee") }}</th>
+                          <th class="text-end">{{ $t("Paid") }}</th>
+                          <th class="text-end">{{ $t("Balance") }}</th>
+                          <th class="text-center">{{ $t("Payment") }}</th>
                         </template>
-                        <th class="text-center">Actions</th>
+                        <th class="text-center">{{ $t("Actions") }}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -90,16 +90,16 @@
                           <span v-else class="fw-semibold">{{ e.class?.class_name }}</span>
                           <div class="small text-secondary">
                             {{ e.class?.course?.course_name }}<template v-if="e.class?.level"> – {{ e.class.level.level_name }}</template>
-                            · {{ e.class?.branch?.branch_name }} · {{ daysLabel(e.class?.days) }} {{ e.class?.study_time || "" }}
+                            · {{ e.class?.branch?.branch_name }} · {{ daysLabel(e.class?.days) }} {{ $t(e.class?.study_time || "") }}
                           </div>
-                          <div v-if="e.capacity_override" class="small text-warning"><i class="bi bi-exclamation-triangle me-1"></i>Capacity override: {{ e.override_reason }}</div>
+                          <div v-if="e.capacity_override" class="small text-warning"><i class="bi bi-exclamation-triangle me-1"></i>{{ $t("Capacity override: {reason}", { reason: e.override_reason }) }}</div>
                         </td>
                         <td class="small text-nowrap">{{ formatDate(e.start_date) }}<br />{{ formatDate(e.end_date) }}</td>
                         <td class="text-center"><StatusBadge type="enrollment" :status="e.status" /></td>
                         <template v-if="canSeeMoney">
                           <td class="text-end">
                             {{ formatMoney(e.total_fee) }}
-                            <div v-if="e.discount_amount > 0" class="small text-secondary">−{{ formatMoney(e.discount_amount) }} disc.</div>
+                            <div v-if="e.discount_amount > 0" class="small text-secondary">{{ $t("−{amount} disc.", { amount: formatMoney(e.discount_amount) }) }}</div>
                           </td>
                           <td class="text-end">{{ formatMoney(e.amount_paid) }}</td>
                           <td class="text-end fw-semibold" :class="e.balance > 0 ? 'text-danger' : ''">{{ formatMoney(e.balance) }}</td>
@@ -107,24 +107,24 @@
                         </template>
                         <td class="text-center text-nowrap">
                           <button v-if="userStore.can('payments.create') && e.balance > 0 && e.status !== 'cancelled'" type="button"
-                            class="btn btn-sm btn-success me-1" title="Receive payment" @click="paymentModal.open(e, 'payment')">
-                            <i class="bi bi-cash-coin"></i> Pay
+                            class="btn btn-sm btn-success me-1" :title="$t('Receive payment')" @click="paymentModal.open(e, 'payment')">
+                            <i class="bi bi-cash-coin"></i> {{ $t("Pay") }}
                           </button>
                           <div v-if="hasMoreActions(e)" class="btn-group btn-group-sm">
-                            <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label="More actions">
+                            <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' :aria-label="$t('More actions')">
                               <i class="bi bi-three-dots"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
                               <li v-if="userStore.can('payments.refund') && e.amount_paid > 0">
                                 <button class="dropdown-item" type="button" @click="paymentModal.open(e, 'refund')">
-                                  <i class="bi bi-arrow-counterclockwise me-1"></i>Refund
+                                  <i class="bi bi-arrow-counterclockwise me-1"></i>{{ $t("Refund") }}
                                 </button>
                               </li>
                               <template v-if="userStore.can('enrollments.manage')">
-                                <li><h6 class="dropdown-header">Change status</h6></li>
+                                <li><h6 class="dropdown-header">{{ $t("Change status") }}</h6></li>
                                 <li v-for="s in ENROLLMENT_STATUSES" :key="s.value">
                                   <button class="dropdown-item" type="button" :disabled="s.value === e.status" @click="changeEnrollmentStatus(e, s.value)">
-                                    {{ s.label }}
+                                    {{ $t(s.label) }}
                                   </button>
                                 </li>
                               </template>
@@ -133,7 +133,7 @@
                         </td>
                       </tr>
                       <tr v-if="student.enrollments.length === 0">
-                        <td colspan="8" class="text-center text-secondary py-4">Not enrolled in any class yet.</td>
+                        <td colspan="8" class="text-center text-secondary py-4">{{ $t("Not enrolled in any class yet.") }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -142,29 +142,29 @@
 
               <!-- Payment history -->
               <div v-if="canSeeMoney" class="card mb-4">
-                <div class="card-header"><h3 class="card-title"><i class="bi bi-receipt me-1"></i>Payment History &amp; Invoices</h3></div>
+                <div class="card-header"><h3 class="card-title"><i class="bi bi-receipt me-1"></i>{{ $t("Payment History & Invoices") }}</h3></div>
                 <div class="card-body table-responsive p-0">
                   <table class="table table-sm table-hover table-data mb-0">
                     <thead>
                       <tr>
-                        <th>Date</th>
-                        <th>Invoice</th>
-                        <th>Type</th>
-                        <th>Method</th>
-                        <th class="text-end">Amount</th>
-                        <th class="text-end">Balance after</th>
-                        <th>Received by</th>
-                        <th class="text-center">Status</th>
+                        <th>{{ $t("Date") }}</th>
+                        <th>{{ $t("Invoice") }}</th>
+                        <th>{{ $t("Type") }}</th>
+                        <th>{{ $t("Method") }}</th>
+                        <th class="text-end">{{ $t("Amount") }}</th>
+                        <th class="text-end">{{ $t("Balance after") }}</th>
+                        <th>{{ $t("Received by") }}</th>
+                        <th class="text-center">{{ $t("Status") }}</th>
                         <th class="text-center"></th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr v-for="p in payments" :key="p.id" :class="{ 'text-decoration-line-through text-secondary': p.status === 'voided' }">
                         <td class="text-nowrap">{{ formatDate(p.payment_date) }}</td>
-                        <td>{{ p.invoice?.invoice_number || "-" }}</td>
+                        <td>{{ $t(p.invoice?.invoice_number || "-") }}</td>
                         <td><span class="badge" :class="p.type === 'refund' ? 'text-bg-warning' : 'text-bg-light border'">{{ p.type }}</span></td>
-                        <td>{{ labelOf(PAYMENT_METHODS, p.method).split(" (")[0] }}<div v-if="p.reference_no" class="small text-secondary">{{ p.reference_no }}</div></td>
-                        <td class="text-end">{{ p.type === "refund" ? "−" : "" }}{{ formatMoney(p.amount) }}</td>
+                        <td>{{ $t(labelOf(PAYMENT_METHODS, p.method)).split(" (")[0] }}<div v-if="p.reference_no" class="small text-secondary">{{ p.reference_no }}</div></td>
+                        <td class="text-end">{{ $t(p.type === "refund" ? "−" : "") }}{{ formatMoney(p.amount) }}</td>
                         <td class="text-end">{{ formatMoney(p.balance_after) }}</td>
                         <td>{{ p.received_by?.name }}</td>
                         <td class="text-center">
@@ -173,17 +173,17 @@
                         </td>
                         <td class="text-center text-nowrap">
                           <router-link v-if="p.invoice" :to="{ name: 'invoices.print', params: { id: p.invoice.id } }" target="_blank"
-                            class="btn btn-sm btn-outline-primary me-1" title="Print invoice">
+                            class="btn btn-sm btn-outline-primary me-1" :title="$t('Print invoice')">
                             <i class="bi bi-printer"></i>
                           </router-link>
                           <button v-if="userStore.can('payments.void') && p.status === 'completed'" type="button"
-                            class="btn btn-sm btn-outline-danger" title="Void (correct a mistake)" @click="voidPayment(p)">
+                            class="btn btn-sm btn-outline-danger" :title="$t('Void (correct a mistake)')" @click="voidPayment(p)">
                             <i class="bi bi-x-octagon"></i>
                           </button>
                         </td>
                       </tr>
                       <tr v-if="payments.length === 0">
-                        <td colspan="9" class="text-center text-secondary py-4">No payments yet.</td>
+                        <td colspan="9" class="text-center text-secondary py-4">{{ $t("No payments yet.") }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -204,6 +204,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import Swal from "sweetalert2";
+import { t } from "@/i18n";
 import LoadingState from "@/components/includes/controls/LoadingState.vue";
 import PageHeader from "@/components/includes/controls/PageHeader.vue";
 import StatusBadge from "@/components/includes/controls/StatusBadge.vue";
@@ -263,7 +264,7 @@ async function onPaymentSaved(payment, mode) {
     const result = await MessageModal({
       icon: "success",
       title: "Payment received",
-      text: `Invoice ${payment.invoice.invoice_number} was issued.`,
+      text: t("Invoice {p1} was issued.", { p1: payment.invoice.invoice_number }),
       showCancelButton: true,
       confirmButtonText: "Print invoice",
       cancelButtonText: "Close",
@@ -277,7 +278,7 @@ async function onPaymentSaved(payment, mode) {
 
 async function changeEnrollmentStatus(enrollment, status) {
   const confirmed = await ConfirmModal({
-    title: `Mark enrollment as ${status}?`,
+    title: t("Mark enrollment as {status}?", { status: t(status) }),
     text: status === "active" ? "Re-activating takes a seat in the class again." : "The student will no longer count towards the class capacity.",
     confirmButtonText: "Yes, change",
     danger: status === "cancelled",
@@ -295,15 +296,16 @@ async function changeEnrollmentStatus(enrollment, status) {
 async function voidPayment(payment) {
   const { value: reason, isConfirmed } = await Swal.fire({
     icon: "warning",
-    title: `Void ${payment.type} of ${formatMoney(payment.amount)}?`,
-    text: "Use this only to correct a mistake. The record and its invoice stay in history, marked VOID.",
+    title: t("Void {type} of {amount}?", { type: t(payment.type), amount: formatMoney(payment.amount) }),
+    text: t("Use this only to correct a mistake. The record and its invoice stay in history, marked VOID."),
     input: "text",
-    inputPlaceholder: "Reason (required)",
+    inputPlaceholder: t("Reason (required)"),
     inputAttributes: { maxlength: 255 },
     showCancelButton: true,
-    confirmButtonText: "Void",
+    confirmButtonText: t("Void"),
+    cancelButtonText: t("Cancel"),
     confirmButtonColor: "#dc3545",
-    inputValidator: (v) => (!v || v.trim().length < 5 ? "Enter a reason (at least 5 characters)." : undefined),
+    inputValidator: (v) => (!v || v.trim().length < 5 ? t("Enter a reason (at least 5 characters).") : undefined),
   });
   if (!isConfirmed) return;
   try {
@@ -316,7 +318,7 @@ async function voidPayment(payment) {
 }
 
 async function removeStudent() {
-  if (!(await ConfirmModal({ title: "Delete student?", text: `Delete ${student.value.full_name}? This cannot be undone.` }))) return;
+  if (!(await ConfirmModal({ title: "Delete student?", text: t("Delete {name}? This cannot be undone.", { name: student.value.full_name }) }))) return;
   try {
     const { data } = await apiDeleteStudent(props.id);
     ToastMessage("success", data.message);

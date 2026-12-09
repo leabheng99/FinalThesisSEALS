@@ -1,5 +1,5 @@
 <template>
-  <span class="badge" :class="`text-bg-${meta.badge}`">{{ meta.label }}</span>
+  <span class="badge" :class="`text-bg-${meta.badge}`">{{ $t(meta.label) }}</span>
 </template>
 
 <script setup>

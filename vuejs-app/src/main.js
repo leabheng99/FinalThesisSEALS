@@ -2,19 +2,21 @@
 import 'bootstrap';
 import './main.css';
 
-import { createApp } from 'vue';
+import { createApp, watch } from 'vue';
 import { createPinia } from 'pinia';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 import App from './App.vue';
 import router from './router';
 import { useUserStore } from '@/stores/user';
 import { setupHttpAuth } from '@/functions/api/http';
+import i18n, { locale, t } from '@/i18n';
 
 const app = createApp(App);
 
 const pinia = createPinia();
 pinia.use(piniaPluginPersistedstate);
 app.use(pinia);
+app.use(i18n);
 
 const userStore = useUserStore();
 
@@ -47,10 +49,13 @@ router.beforeEach(async (to) => {
   }
 });
 
-router.afterEach((to) => {
-  const appName = import.meta.env.VITE_APP_NAME || 'School Management System';
-  document.title = to.meta.title ? `${to.meta.title} | ${appName}` : appName;
-});
+// Browser tab title, in the chosen language (also refreshed when the language changes)
+function updateTitle(to = router.currentRoute.value) {
+  const appName = t(import.meta.env.VITE_APP_NAME || "School Management System");
+  document.title = to.meta.title ? `${t(to.meta.title)} | ${appName}` : appName;
+}
+router.afterEach((to) => updateTitle(to));
+watch(locale, () => updateTitle());
 
 app.use(router);
 app.mount('#app');

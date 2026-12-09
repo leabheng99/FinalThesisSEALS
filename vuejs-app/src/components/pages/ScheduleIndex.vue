@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Teaching Schedule" :breadcrumbs="[{ label: 'School Management' }, { label: 'Teaching Schedule' }]" />
+    <PageHeader :title="$t('Teaching Schedule')" :breadcrumbs="[{ label: 'School Management' }, { label: 'Teaching Schedule' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
@@ -8,36 +8,36 @@
         <div class="card mb-3">
           <div class="card-body py-2">
             <div class="d-flex flex-wrap gap-2 align-items-center">
-              <div class="btn-group" role="group" aria-label="View">
+              <div class="btn-group" role="group" :aria-label="$t('View')">
                 <button type="button" class="btn" :class="view === 'timetable' ? 'btn-primary' : 'btn-outline-primary'"
                   @click="view = 'timetable'">
-                  <i class="bi bi-calendar-week me-1"></i>Weekly Timetable
+                  <i class="bi bi-calendar-week me-1"></i>{{ $t("Weekly Timetable") }}
                 </button>
                 <button type="button" class="btn" :class="view === 'list' ? 'btn-primary' : 'btn-outline-primary'"
                   @click="view = 'list'">
-                  <i class="bi bi-list-ul me-1"></i>List
+                  <i class="bi bi-list-ul me-1"></i>{{ $t("List") }}
                 </button>
               </div>
-              <select v-model="filters.branch_id" class="form-select" style="width: auto; max-width: 200px" aria-label="Filter by branch">
-                <option value="">All branches</option>
+              <select v-model="filters.branch_id" class="form-select" style="width: auto; max-width: 200px" :aria-label="$t('Filter by branch')">
+                <option value="">{{ $t("All branches") }}</option>
                 <option v-for="b in options.branches" :key="b.id" :value="b.id">{{ b.branch_name }}</option>
               </select>
-              <select v-model="filters.classroom_id" class="form-select" style="width: auto; max-width: 200px" aria-label="Filter by classroom">
-                <option value="">All classrooms</option>
+              <select v-model="filters.classroom_id" class="form-select" style="width: auto; max-width: 200px" :aria-label="$t('Filter by classroom')">
+                <option value="">{{ $t("All classrooms") }}</option>
                 <option v-for="c in visibleClassrooms" :key="c.id" :value="c.id">{{ c.classroom_code }} - {{ c.classroom_name }}</option>
               </select>
-              <select v-model="filters.teacher_id" class="form-select" style="width: auto; max-width: 200px" aria-label="Filter by teacher">
-                <option value="">All teachers</option>
+              <select v-model="filters.teacher_id" class="form-select" style="width: auto; max-width: 200px" :aria-label="$t('Filter by teacher')">
+                <option value="">{{ $t("All teachers") }}</option>
                 <option v-for="t in options.teachers" :key="t.id" :value="t.id">{{ t.full_name }}</option>
               </select>
-              <select v-model="filters.course_id" class="form-select" style="width: auto; max-width: 200px" aria-label="Filter by course">
-                <option value="">All courses</option>
+              <select v-model="filters.course_id" class="form-select" style="width: auto; max-width: 200px" :aria-label="$t('Filter by course')">
+                <option value="">{{ $t("All courses") }}</option>
                 <option v-for="c in options.courses" :key="c.id" :value="c.id">{{ c.course_name }}</option>
               </select>
-              <button v-if="hasFilters" type="button" class="btn btn-link btn-sm" @click="clearFilters">Clear filters</button>
+              <button v-if="hasFilters" type="button" class="btn btn-link btn-sm" @click="clearFilters">{{ $t("Clear filters") }}</button>
               <router-link v-if="userStore.can('schedules.manage')" :to="{ name: 'schedules.create', query: createQuery }"
                 class="btn btn-success ms-auto text-nowrap">
-                <i class="bi bi-plus-lg me-1"></i>Add Session
+                <i class="bi bi-plus-lg me-1"></i>{{ $t("Add Session") }}
               </router-link>
             </div>
           </div>
@@ -46,32 +46,32 @@
         <!-- Weekly timetable -->
         <div v-if="view === 'timetable'" class="card position-relative mb-4">
           <div class="card-header">
-            <h3 class="card-title">Weekly Timetable <small class="text-secondary">(active sessions)</small></h3>
+            <h3 class="card-title">{{ $t("Weekly Timetable") }} <small class="text-secondary">{{ $t("(active sessions)") }}</small></h3>
           </div>
           <div class="card-body">
             <p v-if="!timetableLoading && timetable.length === 0" class="text-secondary text-center py-4 mb-0">
-              <i class="bi bi-calendar-x fs-2 d-block mb-1"></i>No active sessions match these filters.
+              <i class="bi bi-calendar-x fs-2 d-block mb-1"></i>{{ $t("No active sessions match these filters.") }}
             </p>
             <WeeklyTimetable v-else :schedules="timetable" :linkable="userStore.can('schedules.manage')" />
           </div>
           <div v-if="timetableLoading" class="card-loading-overlay">
-            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">{{ $t("Loading...") }}</span></div>
           </div>
         </div>
 
         <!-- List -->
-        <CustomTablePaginated v-else title="Teaching Sessions" :columns="columns" :items="items" :loading="loading"
+        <CustomTablePaginated v-else :title="$t('Teaching Sessions')" :columns="columns" :items="items" :loading="loading"
           empty-text="No teaching sessions found." search-placeholder="Teacher, course, room..."
           v-model:current-page="currentPage" v-model:page-size="pageSize" v-model:last-page="lastPage"
           v-model:total="total" v-model:keyword="keyword" @search="onSearch">
           <template #tools>
-            <select v-model="filters.day" class="form-select" style="width: auto" aria-label="Filter by day">
-              <option value="">Any day</option>
-              <option v-for="d in WEEKDAYS" :key="d.value" :value="d.value">{{ d.label }}</option>
+            <select v-model="filters.day" class="form-select" style="width: auto" :aria-label="$t('Filter by day')">
+              <option value="">{{ $t("Any day") }}</option>
+              <option v-for="d in WEEKDAYS" :key="d.value" :value="d.value">{{ $t(d.label) }}</option>
             </select>
-            <select v-model="filters.status" class="form-select" style="width: auto" aria-label="Filter by status">
-              <option value="">All statuses</option>
-              <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <select v-model="filters.status" class="form-select" style="width: auto" :aria-label="$t('Filter by status')">
+              <option value="">{{ $t("All statuses") }}</option>
+              <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
             </select>
           </template>
 
@@ -85,21 +85,21 @@
               {{ item.classroom.classroom_code }}
             </router-link>
           </template>
-          <template #cell-branch="{ item }">{{ item.classroom?.branch?.branch_name || "-" }}</template>
+          <template #cell-branch="{ item }">{{ $t(item.classroom?.branch?.branch_name || "-") }}</template>
           <template #cell-days="{ item }"><span class="text-nowrap">{{ item.days_label }}</span></template>
           <template #cell-time="{ item }"><span class="text-nowrap fw-semibold">{{ item.start_time }}–{{ item.end_time }}</span></template>
           <template #cell-status="{ item }"><StatusBadge type="schedule" :status="item.status" /></template>
           <template #cell-actions="{ item }">
-            <div v-if="userStore.can('schedules.manage')" class="btn-group btn-group-sm" role="group" aria-label="Session actions">
-              <router-link :to="{ name: 'schedules.edit', params: { id: item.id } }" class="btn btn-outline-secondary" title="Edit">
+            <div v-if="userStore.can('schedules.manage')" class="btn-group btn-group-sm" role="group" :aria-label="$t('Session actions')">
+              <router-link :to="{ name: 'schedules.edit', params: { id: item.id } }" class="btn btn-outline-secondary" :title="$t('Edit')">
                 <i class="bi bi-pencil"></i>
               </router-link>
               <button type="button" class="btn" :disabled="busyId === item.id"
                 :class="item.status === 'active' ? 'btn-outline-warning' : 'btn-outline-success'"
-                :title="item.status === 'active' ? 'Deactivate' : 'Activate'" @click="toggleStatus(item)">
+                :title="$t(item.status === 'active' ? 'Deactivate' : 'Activate')" @click="toggleStatus(item)">
                 <i class="bi" :class="item.status === 'active' ? 'bi-pause-circle' : 'bi-play-circle'"></i>
               </button>
-              <button type="button" class="btn btn-outline-danger" title="Delete" :disabled="busyId === item.id"
+              <button type="button" class="btn btn-outline-danger" :title="$t('Delete')" :disabled="busyId === item.id"
                 @click="removeSession(item)">
                 <i class="bi bi-trash"></i>
               </button>
@@ -113,6 +113,7 @@
 </template>
 
 <script setup>
+import { t } from "@/i18n";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import CustomTablePaginated from "@/components/includes/controls/CustomTablePaginated.vue";
@@ -240,7 +241,7 @@ async function toggleStatus(session) {
 async function removeSession(session) {
   const confirmed = await ConfirmModal({
     title: "Delete teaching session?",
-    text: `${session.course?.course_name} with ${session.teacher?.full_name} (${session.days_label} ${session.start_time}–${session.end_time}) will be removed.`,
+    text: t("{p1} with {p2} ({p3} {p4}–{p5}) will be removed.", { p1: session.course?.course_name, p2: session.teacher?.full_name, p3: session.days_label, p4: session.start_time, p5: session.end_time }),
   });
   if (!confirmed) return;
 

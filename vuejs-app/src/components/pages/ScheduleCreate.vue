@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Add Teaching Session"
+    <PageHeader :title="$t('Add Teaching Session')"
       :breadcrumbs="[{ label: 'Teaching Schedule', to: { name: 'schedules' } }, { label: 'Create' }]" />
 
     <div class="app-content">

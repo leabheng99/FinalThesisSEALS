@@ -1,7 +1,8 @@
-FROM php:8.4-cli
+FROM php:8.6-cli
 
 WORKDIR /var/www/html
 
+# OPcache is compiled into PHP since 8.5, so it is not in the extension list below
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     unzip \
@@ -9,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libzip-dev \
     libonig-dev \
     default-mysql-client \
-    && docker-php-ext-install pdo_mysql mbstring bcmath zip pcntl opcache \
+    && docker-php-ext-install pdo_mysql mbstring bcmath zip pcntl \
     && rm -rf /var/lib/apt/lists/*
 
 # OPcache for the CLI web server: avoids recompiling every PHP file on each request

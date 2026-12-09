@@ -1,6 +1,6 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Edit Branch" :breadcrumbs="[
+    <PageHeader :title="$t('Edit Branch')" :breadcrumbs="[
       { label: 'Branches', to: { name: 'branches' } },
       { label: branch?.branch_name || '...', to: { name: 'branches.show', params: { id } } },
       { label: 'Edit' },

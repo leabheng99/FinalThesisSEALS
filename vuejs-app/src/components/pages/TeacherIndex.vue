@@ -1,20 +1,20 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Teacher Management" :breadcrumbs="[{ label: 'School Management' }, { label: 'Teachers' }]" />
+    <PageHeader :title="$t('Teacher Management')" :breadcrumbs="[{ label: 'School Management' }, { label: 'Teachers' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
-        <CustomTablePaginated title="Teachers" :columns="columns" :items="items" :loading="loading"
+        <CustomTablePaginated :title="$t('Teachers')" :columns="columns" :items="items" :loading="loading"
           empty-text="No teachers found." search-placeholder="Code, name, phone..."
           v-model:current-page="currentPage" v-model:page-size="pageSize" v-model:last-page="lastPage"
           v-model:total="total" v-model:keyword="keyword" @search="onSearch">
           <template #tools>
-            <select v-model="filters.status" class="form-select" style="width: auto" aria-label="Filter by status">
-              <option value="">All statuses</option>
-              <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <select v-model="filters.status" class="form-select" style="width: auto" :aria-label="$t('Filter by status')">
+              <option value="">{{ $t("All statuses") }}</option>
+              <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
             </select>
             <button v-if="userStore.can('teachers.manage')" type="button" class="btn btn-success text-nowrap" @click="openModal()">
-              <i class="bi bi-plus-lg me-1"></i>Add Teacher
+              <i class="bi bi-plus-lg me-1"></i>{{ $t("Add Teacher") }}
             </button>
           </template>
 
@@ -28,19 +28,19 @@
           <template #cell-status="{ item }"><StatusBadge type="teacher" :status="item.status" /></template>
           <template #cell-actions="{ item }">
             <div class="btn-group btn-group-sm" role="group" :aria-label="`Actions for ${item.full_name}`">
-              <router-link :to="{ name: 'teachers.show', params: { id: item.id } }" class="btn btn-outline-info" title="View timetable">
+              <router-link :to="{ name: 'teachers.show', params: { id: item.id } }" class="btn btn-outline-info" :title="$t('View timetable')">
                 <i class="bi bi-eye"></i>
               </router-link>
               <template v-if="userStore.can('teachers.manage')">
-                <button type="button" class="btn btn-outline-secondary" title="Edit" @click="openModal(item)">
+                <button type="button" class="btn btn-outline-secondary" :title="$t('Edit')" @click="openModal(item)">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button type="button" class="btn" :disabled="busyId === item.id"
                   :class="item.status === 'active' ? 'btn-outline-warning' : 'btn-outline-success'"
-                  :title="item.status === 'active' ? 'Deactivate' : 'Activate'" @click="toggleStatus(item)">
+                  :title="$t(item.status === 'active' ? 'Deactivate' : 'Activate')" @click="toggleStatus(item)">
                   <i class="bi" :class="item.status === 'active' ? 'bi-slash-circle' : 'bi-check-circle'"></i>
                 </button>
-                <button type="button" class="btn btn-outline-danger" title="Delete" :disabled="busyId === item.id"
+                <button type="button" class="btn btn-outline-danger" :title="$t('Delete')" :disabled="busyId === item.id"
                   @click="removeTeacher(item)">
                   <i class="bi bi-trash"></i>
                 </button>
@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+import { t } from "@/i18n";
 import { onMounted, reactive, ref } from "vue";
 import CustomTablePaginated from "@/components/includes/controls/CustomTablePaginated.vue";
 import PageHeader from "@/components/includes/controls/PageHeader.vue";
@@ -101,7 +102,7 @@ async function toggleStatus(teacher) {
   if (next === "inactive") {
     const confirmed = await ConfirmModal({
       title: "Deactivate teacher?",
-      text: `${teacher.full_name} can no longer be assigned to new teaching sessions. Existing sessions are kept.`,
+      text: t("{name} can no longer be assigned to new teaching sessions. Existing sessions are kept.", { name: teacher.full_name }),
       confirmButtonText: "Yes, deactivate",
     });
     if (!confirmed) return;
@@ -121,7 +122,7 @@ async function toggleStatus(teacher) {
 async function removeTeacher(teacher) {
   const confirmed = await ConfirmModal({
     title: "Delete teacher?",
-    text: `Are you sure you want to delete ${teacher.full_name}? This action cannot be undone.`,
+    text: t("Are you sure you want to delete {name}? This action cannot be undone.", { name: teacher.full_name }),
   });
   if (!confirmed) return;
 

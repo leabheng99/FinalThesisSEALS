@@ -5,76 +5,76 @@
 
       <div v-else class="row g-3">
         <div class="col-md-4">
-          <label for="scheduleCourse" class="form-label">Course <span class="text-danger">*</span></label>
+          <label for="scheduleCourse" class="form-label">{{ $t("Course") }} <span class="text-danger">*</span></label>
           <select id="scheduleCourse" v-model="form.course_id" class="form-select" :class="{ 'is-invalid': !!errors.course_id }">
-            <option :value="null" disabled>-- Select course --</option>
+            <option :value="null" disabled>{{ $t("-- Select course --") }}</option>
             <option v-for="c in courses" :key="c.id" :value="c.id" :disabled="c.status !== 'active' && c.id !== original.course_id">
-              {{ c.course_name }} ({{ c.course_code }}){{ c.status !== "active" ? " — inactive" : "" }}
+              {{ c.course_name }} ({{ c.course_code }}){{ $t(c.status !== "active" ? " — inactive" : "") }}
             </option>
           </select>
-          <div class="invalid-feedback">{{ errors.course_id }}</div>
+          <div class="invalid-feedback">{{ $t(errors.course_id) }}</div>
         </div>
 
         <div class="col-md-4">
-          <label for="scheduleTeacher" class="form-label">Teacher <span class="text-danger">*</span></label>
+          <label for="scheduleTeacher" class="form-label">{{ $t("Teacher") }} <span class="text-danger">*</span></label>
           <select id="scheduleTeacher" v-model="form.teacher_id" class="form-select" :class="{ 'is-invalid': !!errors.teacher_id }">
-            <option :value="null" disabled>-- Select teacher --</option>
+            <option :value="null" disabled>{{ $t("-- Select teacher --") }}</option>
             <option v-for="t in teachers" :key="t.id" :value="t.id" :disabled="t.status !== 'active' && t.id !== original.teacher_id">
-              {{ t.full_name }} ({{ t.teacher_code }}){{ t.status !== "active" ? " — inactive" : "" }}
+              {{ t.full_name }} ({{ t.teacher_code }}){{ $t(t.status !== "active" ? " — inactive" : "") }}
             </option>
           </select>
-          <div class="invalid-feedback">{{ errors.teacher_id }}</div>
+          <div class="invalid-feedback">{{ $t(errors.teacher_id) }}</div>
           <div v-if="teachers.length === 0" class="form-text text-warning">
-            No teachers yet. Add one in <router-link :to="{ name: 'teachers' }">Teacher Management</router-link>.
+            {{ $t("No teachers yet. Add one in") }} <router-link :to="{ name: 'teachers' }">{{ $t("Teacher Management") }}</router-link>.
           </div>
         </div>
 
         <div class="col-md-4">
-          <label for="scheduleClassroom" class="form-label">Classroom <span class="text-danger">*</span></label>
+          <label for="scheduleClassroom" class="form-label">{{ $t("Classroom") }} <span class="text-danger">*</span></label>
           <select id="scheduleClassroom" v-model="form.classroom_id" class="form-select" :class="{ 'is-invalid': !!errors.classroom_id }">
-            <option :value="null" disabled>-- Select classroom --</option>
+            <option :value="null" disabled>{{ $t("-- Select classroom --") }}</option>
             <optgroup v-for="group in classroomGroups" :key="group.label" :label="group.label">
               <option v-for="c in group.rooms" :key="c.id" :value="c.id" :disabled="!c.can_host_sessions && c.id !== original.classroom_id">
-                {{ c.classroom_code }} - {{ c.classroom_name }} ({{ c.capacity }} seats){{ c.can_host_sessions ? "" : ` — ${c.status}` }}
+                {{ c.classroom_code }} - {{ c.classroom_name }} ({{ c.capacity }} {{ $t("seats") }}){{ $t(c.can_host_sessions ? "" : ` — ${c.status}`) }}
               </option>
             </optgroup>
           </select>
-          <div class="invalid-feedback">{{ errors.classroom_id }}</div>
-          <div class="form-text">Inactive/maintenance rooms and rooms of inactive branches cannot be booked.</div>
+          <div class="invalid-feedback">{{ $t(errors.classroom_id) }}</div>
+          <div class="form-text">{{ $t("Inactive/maintenance rooms and rooms of inactive branches cannot be booked.") }}</div>
         </div>
 
         <div class="col-12">
-          <label class="form-label d-block">Teaching Days <span class="text-danger">*</span></label>
+          <label class="form-label d-block">{{ $t("Teaching Days") }} <span class="text-danger">*</span></label>
           <div class="d-flex flex-wrap gap-2 align-items-center">
-            <div class="btn-group flex-wrap" role="group" aria-label="Teaching days">
+            <div class="btn-group flex-wrap" role="group" :aria-label="$t('Teaching days')">
               <template v-for="d in WEEKDAYS" :key="d.value">
                 <input :id="`day-${d.value}`" v-model="form.days" type="checkbox" class="btn-check" :value="d.value" autocomplete="off" />
                 <label class="btn btn-outline-primary" :for="`day-${d.value}`">{{ d.short }}</label>
               </template>
             </div>
-            <div class="btn-group btn-group-sm" role="group" aria-label="Quick select">
-              <button type="button" class="btn btn-outline-secondary" @click="form.days = [1, 2, 3, 4, 5]">Mon–Fri</button>
-              <button type="button" class="btn btn-outline-secondary" @click="form.days = [6, 7]">Sat–Sun</button>
-              <button type="button" class="btn btn-outline-secondary" @click="form.days = [1, 2, 3, 4, 5, 6, 7]">Every day</button>
+            <div class="btn-group btn-group-sm" role="group" :aria-label="$t('Quick select')">
+              <button type="button" class="btn btn-outline-secondary" @click="form.days = [1, 2, 3, 4, 5]">{{ $t("Mon–Fri") }}</button>
+              <button type="button" class="btn btn-outline-secondary" @click="form.days = [6, 7]">{{ $t("Sat–Sun") }}</button>
+              <button type="button" class="btn btn-outline-secondary" @click="form.days = [1, 2, 3, 4, 5, 6, 7]">{{ $t("Every day") }}</button>
             </div>
           </div>
-          <div v-if="errors.days" class="invalid-feedback d-block">{{ errors.days }}</div>
+          <div v-if="errors.days" class="invalid-feedback d-block">{{ $t(errors.days) }}</div>
         </div>
 
         <div class="col-md-3 col-sm-6">
-          <label for="scheduleStart" class="form-label">Start Time (24h) <span class="text-danger">*</span></label>
+          <label for="scheduleStart" class="form-label">{{ $t("Start Time (24h)") }} <span class="text-danger">*</span></label>
           <TimeSelect id="scheduleStart" v-model="form.start_time" label="Start time" :invalid="!!errors.start_time">
-            <div class="invalid-feedback">{{ errors.start_time }}</div>
+            <div class="invalid-feedback">{{ $t(errors.start_time) }}</div>
           </TimeSelect>
         </div>
         <div class="col-md-3 col-sm-6">
-          <label for="scheduleEnd" class="form-label">End Time (24h) <span class="text-danger">*</span></label>
+          <label for="scheduleEnd" class="form-label">{{ $t("End Time (24h)") }} <span class="text-danger">*</span></label>
           <TimeSelect id="scheduleEnd" v-model="form.end_time" label="End time" :invalid="!!errors.end_time">
-            <div class="invalid-feedback">{{ errors.end_time }}</div>
+            <div class="invalid-feedback">{{ $t(errors.end_time) }}</div>
           </TimeSelect>
         </div>
         <div class="col-md-3 col-6">
-          <label class="form-label">Duration</label>
+          <label class="form-label">{{ $t("Duration") }}</label>
           <div class="form-control-plaintext fw-semibold">
             {{ durationLabel }}
             <small v-if="form.start_time && form.end_time" class="d-block text-secondary fw-normal">
@@ -83,33 +83,34 @@
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <label for="scheduleStatus" class="form-label">Status <span class="text-danger">*</span></label>
+          <label for="scheduleStatus" class="form-label">{{ $t("Status") }} <span class="text-danger">*</span></label>
           <select id="scheduleStatus" v-model="form.status" class="form-select" :class="{ 'is-invalid': !!errors.status }">
-            <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
           </select>
-          <div class="invalid-feedback">{{ errors.status }}</div>
+          <div class="invalid-feedback">{{ $t(errors.status) }}</div>
         </div>
 
         <div class="col-12">
-          <label for="scheduleNote" class="form-label">Note</label>
+          <label for="scheduleNote" class="form-label">{{ $t("Note") }}</label>
           <textarea id="scheduleNote" v-model.trim="form.note" rows="2" class="form-control" maxlength="1000"
-            placeholder="e.g. Level 2 evening class" :class="{ 'is-invalid': !!errors.note }"></textarea>
-          <div class="invalid-feedback">{{ errors.note }}</div>
+            :placeholder="$t('e.g. Level 2 evening class')" :class="{ 'is-invalid': !!errors.note }"></textarea>
+          <div class="invalid-feedback">{{ $t(errors.note) }}</div>
         </div>
       </div>
     </div>
     <div class="card-footer d-flex flex-wrap gap-2">
-      <router-link :to="cancelTo" class="btn btn-outline-secondary me-auto">Cancel</router-link>
+      <router-link :to="cancelTo" class="btn btn-outline-secondary me-auto">{{ $t("Cancel") }}</router-link>
       <slot name="extra-actions"></slot>
       <button type="submit" class="btn btn-primary" :disabled="submitting || optionsLoading">
         <span v-if="submitting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-        <i v-else class="bi bi-save me-1"></i>{{ submitting ? "Saving..." : submitLabel }}
+        <i v-else class="bi bi-save me-1"></i>{{ $t(submitting ? "Saving..." : submitLabel) }}
       </button>
     </div>
   </form>
 </template>
 
 <script setup>
+import { t } from "@/i18n";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import LoadingState from "@/components/includes/controls/LoadingState.vue";
 import TimeSelect from "@/components/includes/controls/TimeSelect.vue";
@@ -207,8 +208,10 @@ function validate() {
   if (!form.start_time) errors.start_time = "The start time field is required.";
   if (!form.end_time) errors.end_time = "The end time field is required.";
   else if (form.start_time && form.end_time <= form.start_time)
-    errors.end_time = `The end time must be later than the start time (${to12h(form.start_time)}). ` +
-      `${to12h(form.end_time)} is earlier — check the hour (e.g. 12 = noon, 20 = 8 PM).`;
+    errors.end_time = t("The end time must be later than the start time ({start}). {end} is earlier — check the hour (e.g. 12 = noon, 20 = 8 PM).", {
+      start: to12h(form.start_time),
+      end: to12h(form.end_time),
+    });
   return !Object.values(errors).some(Boolean);
 }
 

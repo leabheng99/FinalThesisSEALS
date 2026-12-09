@@ -1,20 +1,20 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Academic Terms" :breadcrumbs="[{ label: 'School Management' }, { label: 'Academic Terms' }]" />
+    <PageHeader :title="$t('Academic Terms')" :breadcrumbs="[{ label: 'School Management' }, { label: 'Academic Terms' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
-        <CustomTablePaginated title="Academic Terms" :columns="columns" :items="items" :loading="loading"
+        <CustomTablePaginated :title="$t('Academic Terms')" :columns="columns" :items="items" :loading="loading"
           empty-text="No academic terms yet. Classes need a term — add one first." search-placeholder="Code or name..."
           v-model:current-page="currentPage" v-model:page-size="pageSize" v-model:last-page="lastPage"
           v-model:total="total" v-model:keyword="keyword" @search="onSearch">
           <template #tools>
-            <select v-model="filters.status" class="form-select" style="width: auto" aria-label="Filter by status">
-              <option value="">All statuses</option>
-              <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <select v-model="filters.status" class="form-select" style="width: auto" :aria-label="$t('Filter by status')">
+              <option value="">{{ $t("All statuses") }}</option>
+              <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
             </select>
             <button v-if="canManage" type="button" class="btn btn-success text-nowrap" @click="openModal()">
-              <i class="bi bi-plus-lg me-1"></i>Add Term
+              <i class="bi bi-plus-lg me-1"></i>{{ $t("Add Term") }}
             </button>
           </template>
 
@@ -29,8 +29,8 @@
           <template #cell-status="{ item }"><StatusBadge type="term" :status="item.status" /></template>
           <template #cell-actions="{ item }">
             <div v-if="canManage" class="btn-group btn-group-sm" role="group" :aria-label="`Actions for ${item.term_name}`">
-              <button type="button" class="btn btn-outline-secondary" title="Edit" @click="openModal(item)"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-outline-danger" title="Delete" :disabled="item.classes_count > 0" @click="remove(item)">
+              <button type="button" class="btn btn-outline-secondary" :title="$t('Edit')" @click="openModal(item)"><i class="bi bi-pencil"></i></button>
+              <button type="button" class="btn btn-outline-danger" :title="$t('Delete')" :disabled="item.classes_count > 0" @click="remove(item)">
                 <i class="bi bi-trash"></i>
               </button>
             </div>
@@ -44,48 +44,48 @@
       <div class="modal-dialog">
         <form class="modal-content" novalidate @submit.prevent="save">
           <div class="modal-header">
-            <h5 id="termModalTitle" class="modal-title">{{ form.id ? "Edit Term" : "Add Term" }}</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <h5 id="termModalTitle" class="modal-title">{{ $t(form.id ? "Edit Term" : "Add Term") }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('Close')"></button>
           </div>
           <div class="modal-body">
             <div class="row g-3">
               <div class="col-5">
-                <label for="termCode" class="form-label">Code <span class="text-danger">*</span></label>
-                <input id="termCode" v-model.trim="form.term_code" class="form-control" maxlength="30" placeholder="e.g. 2026-T4"
+                <label for="termCode" class="form-label">{{ $t("Code") }} <span class="text-danger">*</span></label>
+                <input id="termCode" v-model.trim="form.term_code" class="form-control" maxlength="30" :placeholder="$t('e.g. 2026-T4')"
                   :class="{ 'is-invalid': !!errors.term_code }" />
-                <div class="invalid-feedback">{{ errors.term_code }}</div>
+                <div class="invalid-feedback">{{ $t(errors.term_code) }}</div>
               </div>
               <div class="col-7">
-                <label for="termName" class="form-label">Name <span class="text-danger">*</span></label>
-                <input id="termName" v-model.trim="form.term_name" class="form-control" maxlength="100" placeholder="e.g. Oct – Dec 2026"
+                <label for="termName" class="form-label">{{ $t("Name") }} <span class="text-danger">*</span></label>
+                <input id="termName" v-model.trim="form.term_name" class="form-control" maxlength="100" :placeholder="$t('e.g. Oct – Dec 2026')"
                   :class="{ 'is-invalid': !!errors.term_name }" />
-                <div class="invalid-feedback">{{ errors.term_name }}</div>
+                <div class="invalid-feedback">{{ $t(errors.term_name) }}</div>
               </div>
               <div class="col-6">
-                <label for="termStart" class="form-label">Start date <span class="text-danger">*</span></label>
+                <label for="termStart" class="form-label">{{ $t("Start date") }} <span class="text-danger">*</span></label>
                 <input id="termStart" v-model="form.start_date" type="date" class="form-control" :class="{ 'is-invalid': !!errors.start_date }" />
-                <div class="invalid-feedback">{{ errors.start_date }}</div>
+                <div class="invalid-feedback">{{ $t(errors.start_date) }}</div>
               </div>
               <div class="col-6">
-                <label for="termEnd" class="form-label">End date <span class="text-danger">*</span></label>
+                <label for="termEnd" class="form-label">{{ $t("End date") }} <span class="text-danger">*</span></label>
                 <input id="termEnd" v-model="form.end_date" type="date" class="form-control" :min="form.start_date"
                   :class="{ 'is-invalid': !!errors.end_date }" />
-                <div class="invalid-feedback">{{ errors.end_date }}</div>
+                <div class="invalid-feedback">{{ $t(errors.end_date) }}</div>
               </div>
               <div class="col-6">
-                <label for="termStatus" class="form-label">Status <span class="text-danger">*</span></label>
+                <label for="termStatus" class="form-label">{{ $t("Status") }} <span class="text-danger">*</span></label>
                 <select id="termStatus" v-model="form.status" class="form-select">
-                  <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+                  <option v-for="s in ACTIVE_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
                 </select>
-                <div class="form-text">Inactive terms do not accept new enrollments.</div>
+                <div class="form-text">{{ $t("Inactive terms do not accept new enrollments.") }}</div>
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ $t("Cancel") }}</button>
             <button type="submit" class="btn btn-primary" :disabled="submitting">
               <span v-if="submitting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-              {{ submitting ? "Saving..." : "Save" }}
+              {{ $t(submitting ? "Saving..." : "Save") }}
             </button>
           </div>
         </form>
@@ -95,6 +95,7 @@
 </template>
 
 <script setup>
+import { t } from "@/i18n";
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { Modal } from "bootstrap";
 import CustomTablePaginated from "@/components/includes/controls/CustomTablePaginated.vue";
@@ -170,7 +171,7 @@ async function save() {
 }
 
 async function remove(term) {
-  if (!(await ConfirmModal({ title: "Delete term?", text: `Delete "${term.term_name}"?` }))) return;
+  if (!(await ConfirmModal({ title: "Delete term?", text: t("Delete \"{name}\"?", { name: term.term_name }) }))) return;
   try {
     const { data } = await apiDeleteTerm(term.id);
     ToastMessage("success", data.message);

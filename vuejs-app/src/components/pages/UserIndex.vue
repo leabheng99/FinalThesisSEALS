@@ -1,54 +1,57 @@
 <template>
   <main class="app-main">
-    <PageHeader title="User Management" :breadcrumbs="[{ label: 'Administration' }, { label: 'Users' }]" />
+    <PageHeader :title="$t('User Management')" :breadcrumbs="[{ label: 'Administration' }, { label: 'Users' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
-        <CustomTablePaginated title="Users" :columns="columns" :items="items" :loading="loading"
+        <CustomTablePaginated :title="$t('Users')" :columns="columns" :items="items" :loading="loading"
           empty-text="No users found." search-placeholder="Name or username..."
           v-model:current-page="currentPage" v-model:page-size="pageSize" v-model:last-page="lastPage"
           v-model:total="total" v-model:keyword="keyword" @search="onSearch">
           <template #tools>
-            <select v-model="filters.role_id" class="form-select" style="width: auto" aria-label="Filter by role">
-              <option value="">All roles</option>
-              <option v-for="r in roles" :key="r.id" :value="r.id">{{ r.name }}</option>
+            <select v-model="filters.role_id" class="form-select" style="width: auto" :aria-label="$t('Filter by role')">
+              <option value="">{{ $t("All roles") }}</option>
+              <option v-for="r in roles" :key="r.id" :value="r.id">{{ $t(r.name) }}</option>
             </select>
-            <select v-model="filters.branch_id" class="form-select" style="width: auto" aria-label="Filter by branch">
-              <option value="">All branches</option>
+            <select v-model="filters.branch_id" class="form-select" style="width: auto" :aria-label="$t('Filter by branch')">
+              <option value="">{{ $t("All branches") }}</option>
               <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.branch_name }}</option>
             </select>
-            <select v-model="filters.status" class="form-select" style="width: auto" aria-label="Filter by status">
-              <option value="">All statuses</option>
-              <option v-for="s in USER_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <select v-model="filters.status" class="form-select" style="width: auto" :aria-label="$t('Filter by status')">
+              <option value="">{{ $t("All statuses") }}</option>
+              <option v-for="s in USER_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
             </select>
             <button type="button" class="btn btn-success text-nowrap" @click="openModal()">
-              <i class="bi bi-plus-lg me-1"></i>Add User
+              <i class="bi bi-plus-lg me-1"></i>{{ $t("Add User") }}
             </button>
           </template>
 
           <template #cell-no="{ index }">{{ rowNumber(index) }}</template>
           <template #cell-name="{ item }">
-            {{ item.name }}
-            <span v-if="item.id === userStore.user?.id" class="badge text-bg-light border ms-1">you</span>
+            <div class="d-flex align-items-center gap-2">
+              <UserAvatar :name="item.name" :src="item.avatar" :size="32" :variant="ROLE_BADGES[item.role?.slug] || 'secondary'" />
+              <span>{{ item.name }}</span>
+              <span v-if="item.id === userStore.user?.id" class="badge text-bg-light border">{{ $t("you") }}</span>
+            </div>
           </template>
           <template #cell-role="{ item }">
-            <span class="badge" :class="`text-bg-${ROLE_BADGES[item.role?.slug] || 'secondary'}`">{{ item.role?.name || "-" }}</span>
+            <span class="badge" :class="`text-bg-${ROLE_BADGES[item.role?.slug] || 'secondary'}`">{{ $t(item.role?.name || "-") }}</span>
           </template>
-          <template #cell-branch="{ item }">{{ item.branch?.branch_name || (item.role?.slug === "super_admin" ? "All" : "All branches") }}</template>
-          <template #cell-teacher="{ item }">{{ item.teacher?.full_name || "-" }}</template>
+          <template #cell-branch="{ item }">{{ $t(item.branch?.branch_name || (item.role?.slug === "super_admin" ? "All" : "All branches")) }}</template>
+          <template #cell-teacher="{ item }">{{ $t(item.teacher?.full_name || "-") }}</template>
           <template #cell-status="{ item }"><StatusBadge type="user" :status="item.status" /></template>
           <template #cell-created_at="{ item }">{{ formatDateTime(item.created_at) }}</template>
           <template #cell-actions="{ item }">
             <div class="btn-group btn-group-sm" role="group" :aria-label="`Actions for ${item.name}`">
-              <button type="button" class="btn btn-outline-secondary" title="Edit" :disabled="lockedSuperAdmin(item)" @click="openModal(item)">
+              <button type="button" class="btn btn-outline-secondary" :title="$t('Edit')" :disabled="lockedSuperAdmin(item)" @click="openModal(item)">
                 <i class="bi bi-pencil"></i>
               </button>
               <button type="button" class="btn" :disabled="isSelf(item) || lockedSuperAdmin(item) || busyId === item.id"
                 :class="item.status === 'ENABLED' ? 'btn-outline-warning' : 'btn-outline-success'"
-                :title="item.status === 'ENABLED' ? 'Disable' : 'Enable'" @click="toggleStatus(item)">
+                :title="$t(item.status === 'ENABLED' ? 'Disable' : 'Enable')" @click="toggleStatus(item)">
                 <i class="bi" :class="item.status === 'ENABLED' ? 'bi-slash-circle' : 'bi-check-circle'"></i>
               </button>
-              <button type="button" class="btn btn-outline-danger" title="Delete"
+              <button type="button" class="btn btn-outline-danger" :title="$t('Delete')"
                 :disabled="isSelf(item) || lockedSuperAdmin(item) || busyId === item.id" @click="removeUser(item)">
                 <i class="bi bi-trash"></i>
               </button>
@@ -63,81 +66,81 @@
       <div class="modal-dialog">
         <form class="modal-content" novalidate @submit.prevent="save">
           <div class="modal-header">
-            <h5 id="userModalTitle" class="modal-title">{{ form.id ? "Edit User" : "Add User" }}</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <h5 id="userModalTitle" class="modal-title">{{ $t(form.id ? "Edit User" : "Add User") }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('Close')"></button>
           </div>
           <div class="modal-body">
             <div class="mb-3">
-              <label for="userName" class="form-label">Name <span class="text-danger">*</span></label>
+              <label for="userName" class="form-label">{{ $t("Name") }} <span class="text-danger">*</span></label>
               <input id="userName" v-model.trim="form.name" type="text" class="form-control" maxlength="100"
                 :class="{ 'is-invalid': !!errors.name }" />
-              <div class="invalid-feedback">{{ errors.name }}</div>
+              <div class="invalid-feedback">{{ $t(errors.name) }}</div>
             </div>
             <div class="mb-3">
-              <label for="userUsername" class="form-label">Username <span class="text-danger">*</span></label>
+              <label for="userUsername" class="form-label">{{ $t("Username") }} <span class="text-danger">*</span></label>
               <input id="userUsername" v-model.trim="form.username" type="text" class="form-control" maxlength="50"
                 autocomplete="off" autocapitalize="none" spellcheck="false" :class="{ 'is-invalid': !!errors.username }" />
-              <div class="invalid-feedback">{{ errors.username }}</div>
-              <div class="form-text">Used to sign in. Letters, numbers, dot, dash or underscore — no spaces.</div>
+              <div class="invalid-feedback">{{ $t(errors.username) }}</div>
+              <div class="form-text">{{ $t("Used to sign in. Letters, numbers, dot, dash or underscore — no spaces.") }}</div>
             </div>
             <div class="mb-3">
               <label for="userPassword" class="form-label">
-                Password <span v-if="!form.id" class="text-danger">*</span>
+                {{ $t("Password") }} <span v-if="!form.id" class="text-danger">*</span>
               </label>
               <input id="userPassword" v-model="form.password" type="password" class="form-control"
                 autocomplete="new-password" :class="{ 'is-invalid': !!errors.password }" />
-              <div class="invalid-feedback">{{ errors.password }}</div>
+              <div class="invalid-feedback">{{ $t(errors.password) }}</div>
               <div class="form-text">
-                At least 8 characters with letters and numbers.<template v-if="form.id"> Leave blank to keep the current password.</template>
+                {{ $t("At least 8 characters with letters and numbers.") }}<template v-if="form.id"> {{ $t("Leave blank to keep the current password.") }}</template>
               </div>
             </div>
             <div class="row g-3">
               <div class="col-6">
-                <label for="userRole" class="form-label">Role <span class="text-danger">*</span></label>
+                <label for="userRole" class="form-label">{{ $t("Role") }} <span class="text-danger">*</span></label>
                 <select id="userRole" v-model="form.role_id" class="form-select" :disabled="editingSelf"
                   :class="{ 'is-invalid': !!errors.role_id }">
-                  <option :value="null" disabled>-- Select role --</option>
-                  <option v-for="r in roles" :key="r.id" :value="r.id" :disabled="r.is_super_admin && !userStore.isSuperAdmin">{{ r.name }}</option>
+                  <option :value="null" disabled>{{ $t("-- Select role --") }}</option>
+                  <option v-for="r in roles" :key="r.id" :value="r.id" :disabled="r.is_super_admin && !userStore.isSuperAdmin">{{ $t(r.name) }}</option>
                 </select>
-                <div class="invalid-feedback">{{ errors.role_id }}</div>
-                <div v-if="selectedRole" class="form-text">{{ selectedRole.description }}</div>
+                <div class="invalid-feedback">{{ $t(errors.role_id) }}</div>
+                <div v-if="selectedRole" class="form-text">{{ $t(selectedRole.description) }}</div>
               </div>
               <div class="col-6">
-                <label for="userStatus" class="form-label">Status <span class="text-danger">*</span></label>
+                <label for="userStatus" class="form-label">{{ $t("Status") }} <span class="text-danger">*</span></label>
                 <select id="userStatus" v-model="form.status" class="form-select" :disabled="editingSelf"
                   :class="{ 'is-invalid': !!errors.status }">
-                  <option v-for="s in USER_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+                  <option v-for="s in USER_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
                 </select>
-                <div class="invalid-feedback">{{ errors.status }}</div>
+                <div class="invalid-feedback">{{ $t(errors.status) }}</div>
               </div>
               <div v-if="!selectedRole?.is_super_admin" class="col-6">
                 <label for="userBranch" class="form-label">
-                  Branch <span v-if="selectedRole?.slug === 'branch_admin'" class="text-danger">*</span>
+                  {{ $t("Branch") }} <span v-if="selectedRole?.slug === 'branch_admin'" class="text-danger">*</span>
                 </label>
                 <select id="userBranch" v-model="form.branch_id" class="form-select" :class="{ 'is-invalid': !!errors.branch_id }">
-                  <option :value="null">All branches</option>
+                  <option :value="null">{{ $t("All branches") }}</option>
                   <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.branch_name }}</option>
                 </select>
-                <div class="invalid-feedback">{{ errors.branch_id }}</div>
-                <div class="form-text">Limits the user to one branch's students, classes and payments.</div>
+                <div class="invalid-feedback">{{ $t(errors.branch_id) }}</div>
+                <div class="form-text">{{ $t("Limits the user to one branch's students, classes and payments.") }}</div>
               </div>
               <div v-if="selectedRole?.slug === 'teacher'" class="col-6">
-                <label for="userTeacher" class="form-label">Teacher record <span class="text-danger">*</span></label>
+                <label for="userTeacher" class="form-label">{{ $t("Teacher record") }} <span class="text-danger">*</span></label>
                 <select id="userTeacher" v-model="form.teacher_id" class="form-select" :class="{ 'is-invalid': !!errors.teacher_id }">
-                  <option :value="null" disabled>-- Select teacher --</option>
+                  <option :value="null" disabled>{{ $t("-- Select teacher --") }}</option>
                   <option v-for="t in teachers" :key="t.id" :value="t.id">{{ t.full_name }} ({{ t.teacher_code }})</option>
                 </select>
-                <div class="invalid-feedback">{{ errors.teacher_id }}</div>
-                <div class="form-text">The teacher sees only their own classes.</div>
+                <div class="invalid-feedback">{{ $t(errors.teacher_id) }}</div>
+                <div class="form-text">{{ $t("The teacher sees only their own classes.") }}</div>
               </div>
             </div>
-            <p v-if="editingSelf" class="form-text mb-0 mt-2">You cannot change your own role or status.</p>
+            <p v-if="editingSelf" class="form-text mb-0 mt-2">{{ $t("You cannot change your own role or status.") }}</p>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ $t("Cancel") }}</button>
             <button type="submit" class="btn btn-primary" :disabled="submitting">
               <span v-if="submitting" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-              {{ submitting ? "Saving..." : "Save" }}
+              {{ $t(submitting ? "Saving..." : "Save") }}
             </button>
           </div>
         </form>
@@ -147,11 +150,13 @@
 </template>
 
 <script setup>
+import { t } from "@/i18n";
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { Modal } from "bootstrap";
 import CustomTablePaginated from "@/components/includes/controls/CustomTablePaginated.vue";
 import PageHeader from "@/components/includes/controls/PageHeader.vue";
 import StatusBadge from "@/components/includes/controls/StatusBadge.vue";
+import UserAvatar from "@/components/includes/controls/UserAvatar.vue";
 import { apiGetRoles } from "@/functions/api/admin";
 import { apiGetBranchOptions } from "@/functions/api/branch";
 import { apiGetTeacherOptions } from "@/functions/api/teacher";
@@ -255,7 +260,7 @@ async function toggleStatus(user) {
   if (next === "DISABLED") {
     const confirmed = await ConfirmModal({
       title: "Disable user?",
-      text: `${user.name} will be signed out and will not be able to sign in.`,
+      text: t("{name} will be signed out and will not be able to sign in.", { name: user.name }),
       confirmButtonText: "Yes, disable",
     });
     if (!confirmed) return;
@@ -275,7 +280,7 @@ async function toggleStatus(user) {
 async function removeUser(user) {
   const confirmed = await ConfirmModal({
     title: "Delete user?",
-    text: `Are you sure you want to delete ${user.name} (@${user.username})? Users who received payments cannot be deleted — disable them instead.`,
+    text: t("Are you sure you want to delete {name} (@{username})? Users who received payments cannot be deleted — disable them instead.", { name: user.name, username: user.username }),
   });
   if (!confirmed) return;
 

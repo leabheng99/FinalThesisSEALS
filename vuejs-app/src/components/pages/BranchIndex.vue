@@ -1,20 +1,20 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Branch Management" :breadcrumbs="[{ label: 'School Management' }, { label: 'Branches' }]" />
+    <PageHeader :title="$t('Branch Management')" :breadcrumbs="[{ label: 'School Management' }, { label: 'Branches' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
-        <CustomTablePaginated title="Branches" :columns="columns" :items="items" :loading="loading"
+        <CustomTablePaginated :title="$t('Branches')" :columns="columns" :items="items" :loading="loading"
           empty-text="No branches found." search-placeholder="Code, name, phone..."
           v-model:current-page="currentPage" v-model:page-size="pageSize" v-model:last-page="lastPage"
           v-model:total="total" v-model:keyword="keyword" @search="onSearch">
           <template #tools>
-            <select v-model="filters.status" class="form-select" style="width: auto" aria-label="Filter by status">
-              <option value="">All statuses</option>
-              <option v-for="s in BRANCH_STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+            <select v-model="filters.status" class="form-select" style="width: auto" :aria-label="$t('Filter by status')">
+              <option value="">{{ $t("All statuses") }}</option>
+              <option v-for="s in BRANCH_STATUSES" :key="s.value" :value="s.value">{{ $t(s.label) }}</option>
             </select>
             <router-link v-if="userStore.can('branches.manage')" :to="{ name: 'branches.create' }" class="btn btn-success text-nowrap">
-              <i class="bi bi-plus-lg me-1"></i>Add Branch
+              <i class="bi bi-plus-lg me-1"></i>{{ $t("Add Branch") }}
             </router-link>
           </template>
 
@@ -33,19 +33,19 @@
           </template>
           <template #cell-actions="{ item }">
             <div class="btn-group btn-group-sm" role="group" :aria-label="`Actions for ${item.branch_name}`">
-              <router-link :to="{ name: 'branches.show', params: { id: item.id } }" class="btn btn-outline-info" title="View">
+              <router-link :to="{ name: 'branches.show', params: { id: item.id } }" class="btn btn-outline-info" :title="$t('View')">
                 <i class="bi bi-eye"></i>
               </router-link>
               <template v-if="userStore.can('branches.manage')">
-                <router-link :to="{ name: 'branches.edit', params: { id: item.id } }" class="btn btn-outline-secondary" title="Edit">
+                <router-link :to="{ name: 'branches.edit', params: { id: item.id } }" class="btn btn-outline-secondary" :title="$t('Edit')">
                   <i class="bi bi-pencil"></i>
                 </router-link>
                 <button type="button" class="btn" :disabled="busyId === item.id"
                   :class="item.status === 'active' ? 'btn-outline-warning' : 'btn-outline-success'"
-                  :title="item.status === 'active' ? 'Deactivate' : 'Activate'" @click="toggleStatus(item)">
+                  :title="$t(item.status === 'active' ? 'Deactivate' : 'Activate')" @click="toggleStatus(item)">
                   <i class="bi" :class="item.status === 'active' ? 'bi-slash-circle' : 'bi-check-circle'"></i>
                 </button>
-                <button type="button" class="btn btn-outline-danger" title="Delete" :disabled="busyId === item.id"
+                <button type="button" class="btn btn-outline-danger" :title="$t('Delete')" :disabled="busyId === item.id"
                   @click="removeBranch(item)">
                   <i class="bi bi-trash"></i>
                 </button>
@@ -59,6 +59,7 @@
 </template>
 
 <script setup>
+import { t } from "@/i18n";
 import { onMounted, reactive, ref } from "vue";
 import CustomTablePaginated from "@/components/includes/controls/CustomTablePaginated.vue";
 import PageHeader from "@/components/includes/controls/PageHeader.vue";
@@ -96,7 +97,7 @@ async function toggleStatus(branch) {
   if (next === "inactive") {
     const confirmed = await ConfirmModal({
       title: "Deactivate branch?",
-      text: `"${branch.branch_name}" will not be able to receive new classrooms, and its classrooms will not be available.`,
+      text: t("\"{name}\" will not be able to receive new classrooms, and its classrooms will not be available.", { name: branch.branch_name }),
       confirmButtonText: "Yes, deactivate",
     });
     if (!confirmed) return;
@@ -118,12 +119,12 @@ async function removeBranch(branch) {
     return MessageModal({
       icon: "warning",
       title: "Cannot delete",
-      text: `"${branch.branch_name}" still has ${branch.classrooms_count} classroom(s). Delete or move them first.`,
+      text: t("\"{name}\" still has {count} classroom(s). Delete or move them first.", { name: branch.branch_name, count: branch.classrooms_count }),
     });
   }
   const confirmed = await ConfirmModal({
     title: "Delete branch?",
-    text: `Are you sure you want to delete "${branch.branch_name}"? This action cannot be undone.`,
+    text: t("Are you sure you want to delete \"{name}\"? This action cannot be undone.", { name: branch.branch_name }),
   });
   if (!confirmed) return;
 

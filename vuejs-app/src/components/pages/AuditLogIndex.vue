@@ -1,36 +1,36 @@
 <template>
   <main class="app-main">
-    <PageHeader title="Audit Log" :breadcrumbs="[{ label: 'Administration' }, { label: 'Audit Log' }]" />
+    <PageHeader :title="$t('Audit Log')" :breadcrumbs="[{ label: 'Administration' }, { label: 'Audit Log' }]" />
 
     <div class="app-content">
       <div class="container-fluid">
-        <CustomTablePaginated title="Activity" :columns="columns" :items="items" :loading="loading"
+        <CustomTablePaginated :title="$t('Activity')" :columns="columns" :items="items" :loading="loading"
           empty-text="No activity recorded." search-placeholder="Description or record ID..."
           v-model:current-page="currentPage" v-model:page-size="pageSize" v-model:last-page="lastPage"
           v-model:total="total" v-model:keyword="keyword" @search="onSearch">
           <template #tools>
-            <input v-model="filters.date_from" type="date" class="form-control" style="width: auto" aria-label="From" />
-            <input v-model="filters.date_to" type="date" class="form-control" style="width: auto" aria-label="To" />
-            <select v-model="filters.action" class="form-select" style="width: auto" aria-label="Action">
-              <option value="">All actions</option>
+            <input v-model="filters.date_from" type="date" class="form-control" style="width: auto" :aria-label="$t('From')" />
+            <input v-model="filters.date_to" type="date" class="form-control" style="width: auto" :aria-label="$t('To')" />
+            <select v-model="filters.action" class="form-select" style="width: auto" :aria-label="$t('Action')">
+              <option value="">{{ $t("All actions") }}</option>
               <option v-for="a in actions" :key="a" :value="a">{{ a }}</option>
             </select>
-            <select v-model="filters.auditable_type" class="form-select" style="width: auto" aria-label="Record type">
-              <option value="">All records</option>
+            <select v-model="filters.auditable_type" class="form-select" style="width: auto" :aria-label="$t('Record type')">
+              <option value="">{{ $t("All records") }}</option>
               <option v-for="t in types" :key="t" :value="t">{{ t }}</option>
             </select>
           </template>
 
           <template #cell-created_at="{ item }"><span class="text-nowrap">{{ formatDateTime(item.created_at) }}</span></template>
-          <template #cell-user="{ item }">{{ item.user?.name || "System" }}<div class="small text-secondary">{{ item.ip_address }}</div></template>
+          <template #cell-user="{ item }">{{ item.user?.name || $t("System") }}<div class="small text-secondary">{{ item.ip_address }}</div></template>
           <template #cell-action="{ item }"><span class="badge" :class="actionBadge(item.action)">{{ item.action }}</span></template>
-          <template #cell-record="{ item }">{{ item.auditable_type ? `${item.auditable_type} #${item.auditable_id}` : "-" }}</template>
+          <template #cell-record="{ item }">{{ $t(item.auditable_type ? `${item.auditable_type} #${item.auditable_id}` : "-") }}</template>
           <template #cell-details="{ item }">
             <div v-if="item.description" class="small">{{ item.description }}</div>
             <details v-if="item.new_values || item.old_values" class="small">
               <summary class="text-primary">{{ changeSummary(item) }}</summary>
               <table class="table table-sm table-bordered mb-0 mt-1">
-                <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
+                <thead><tr><th>{{ $t("Field") }}</th><th>{{ $t("Before") }}</th><th>{{ $t("After") }}</th></tr></thead>
                 <tbody>
                   <tr v-for="f in changedFields(item)" :key="f">
                     <td><code>{{ f }}</code></td>

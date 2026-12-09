@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Noto+Sans+Khmer:wght@400;600;700&family=Moul&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Moul&display=swap');
 @import 'bootstrap-icons/font/bootstrap-icons.min.css';
 @import 'admin-lte/dist/css/adminlte.min.css';
 
@@ -55,9 +55,433 @@
   height: 56px;
 }
 
-/* Khmer text: use a Khmer font after the Latin one (falls back to fonts installed on Windows / Android) */
+/* Khmer text: Khmer OS Battambang, bundled with the app (src/assets/fonts) so every device shows the
+   same font. Limited to the Khmer block, so Latin letters and numbers keep using Source Sans 3. */
+@font-face {
+  font-family: "Khmer OS Battambang";
+  src: local("Khmer OS Battambang"), local("KhmerOSbattambang"), url("./assets/fonts/KhmerOSbattambang.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
+}
+
 :root {
-  --bs-body-font-family: "Source Sans 3", "Noto Sans Khmer", "Khmer OS Battambang", "Khmer UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bs-body-font-family: "Source Sans 3", "Khmer OS Battambang", "Khmer UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Khmer has tall stacked vowels and subscripts: a little more line height, and no letter-spacing / uppercase */
+body.lang-km {
+  line-height: 1.7;
+}
+
+body.lang-km .table > thead th,
+body.lang-km .app-sidebar .sidebar-menu .nav-header,
+body.lang-km .stat-label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* =====================================================================
+   Theme: school blue, softer surfaces, rounded cards, clearer controls.
+   Overrides Bootstrap / AdminLTE variables so every page picks it up.
+   ===================================================================== */
+:root {
+  --seals-primary: #2160c4;
+  --seals-primary-rgb: 33, 96, 196;
+  --seals-primary-dark: #184a9c;
+  --seals-primary-soft: #e8f0fc;
+  --seals-surface: #f4f6fb;
+  --seals-border: #e3e8f0;
+  --seals-radius: 0.75rem;
+  --seals-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px rgba(16, 24, 40, 0.06);
+  --seals-shadow-lg: 0 10px 30px rgba(16, 24, 40, 0.12);
+
+  --bs-primary: var(--seals-primary);
+  --bs-primary-rgb: var(--seals-primary-rgb);
+  --bs-primary-text-emphasis: var(--seals-primary-dark);
+  --bs-primary-bg-subtle: var(--seals-primary-soft);
+  --bs-primary-border-subtle: #b9cff2;
+  --bs-link-color: var(--seals-primary);
+  --bs-link-color-rgb: var(--seals-primary-rgb);
+  --bs-link-hover-color: var(--seals-primary-dark);
+  --bs-link-hover-color-rgb: 24, 74, 156;
+  --bs-border-color: #dde3ec;
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-sm: 0.375rem;
+  --bs-border-radius-lg: 0.75rem;
+  --bs-body-color: #1f2937;
+  --bs-secondary-color: #64748b;
+  --bs-focus-ring-color: rgba(var(--seals-primary-rgb), 0.25);
+}
+
+/* Sign-in page: AdminLTE's .login-page centres a narrow column; let the Vue root use the full width */
+body.login-page > #app {
+  width: 100%;
+  align-self: stretch;
+}
+
+body.bg-body-tertiary {
+  background-color: var(--seals-surface) !important;
+}
+
+/* Buttons */
+.btn {
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--seals-primary);
+  --bs-btn-border-color: var(--seals-primary);
+  --bs-btn-hover-bg: var(--seals-primary-dark);
+  --bs-btn-hover-border-color: var(--seals-primary-dark);
+  --bs-btn-active-bg: var(--seals-primary-dark);
+  --bs-btn-active-border-color: var(--seals-primary-dark);
+  --bs-btn-disabled-bg: var(--seals-primary);
+  --bs-btn-disabled-border-color: var(--seals-primary);
+  --bs-btn-focus-shadow-rgb: var(--seals-primary-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--seals-primary);
+  --bs-btn-border-color: var(--seals-primary);
+  --bs-btn-hover-bg: var(--seals-primary);
+  --bs-btn-hover-border-color: var(--seals-primary);
+  --bs-btn-active-bg: var(--seals-primary-dark);
+  --bs-btn-active-border-color: var(--seals-primary-dark);
+  --bs-btn-disabled-color: var(--seals-primary);
+  --bs-btn-disabled-border-color: var(--seals-primary);
+  --bs-btn-focus-shadow-rgb: var(--seals-primary-rgb);
+}
+
+/* Forms: taller controls, visible focus ring, clear labels */
+.form-control,
+.form-select {
+  border-color: var(--bs-border-color);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: rgba(var(--seals-primary-rgb), 0.6);
+  box-shadow: 0 0 0 0.2rem rgba(var(--seals-primary-rgb), 0.18);
+}
+
+.form-check-input:checked {
+  background-color: var(--seals-primary);
+  border-color: var(--seals-primary);
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #374151;
+  margin-bottom: 0.35rem;
+}
+
+/* Cards */
+.app-content .card,
+.modal-content {
+  border: 1px solid var(--seals-border);
+  border-radius: var(--seals-radius);
+  box-shadow: var(--seals-shadow);
+}
+
+.app-content .card > .card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--seals-border);
+  padding: 0.85rem 1.1rem;
+}
+
+.app-content .card > .card-header:first-child {
+  border-radius: var(--seals-radius) var(--seals-radius) 0 0;
+}
+
+.app-content .card > .card-footer {
+  background: #fafbfd;
+  border-top: 1px solid var(--seals-border);
+}
+
+.app-content .card > .card-footer:last-child {
+  border-radius: 0 0 var(--seals-radius) var(--seals-radius);
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+/* AdminLTE colored card outlines (card-primary etc.) keep a thin accent instead of a heavy bar */
+.card.card-outline {
+  border-top-width: 3px;
+}
+
+/* Tables: quiet header, roomy rows, soft hover */
+.table {
+  --bs-table-hover-bg: rgba(var(--seals-primary-rgb), 0.045);
+  --bs-table-striped-bg: #fafbfd;
+}
+
+.table > thead th {
+  background: #f6f8fb;
+  color: #526077;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--seals-border);
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.table > tbody td {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+  border-color: #eef1f6;
+}
+
+/* Badges: pill shaped, a little larger */
+.badge {
+  font-weight: 600;
+  padding: 0.38em 0.7em;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+/* Pagination */
+.pagination {
+  --bs-pagination-active-bg: var(--seals-primary);
+  --bs-pagination-active-border-color: var(--seals-primary);
+  --bs-pagination-color: #475569;
+  --bs-pagination-hover-color: var(--seals-primary);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(var(--seals-primary-rgb), 0.18);
+  gap: 0.25rem;
+}
+
+.pagination .page-link {
+  border-radius: 0.45rem !important;
+  min-width: 2rem;
+  text-align: center;
+}
+
+/* Tabs and pills */
+.nav-tabs .nav-link {
+  font-weight: 600;
+  color: #475569;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--seals-primary);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--seals-primary);
+}
+
+/* Alerts: rounded, no heavy border */
+.alert {
+  border-radius: var(--seals-radius);
+  border-width: 0;
+  border-left: 4px solid currentColor;
+}
+
+/* Header bar */
+.app-header {
+  border-bottom: 1px solid var(--seals-border);
+  box-shadow: 0 1px 0 rgba(16, 24, 40, 0.02);
+}
+
+/* Page title area */
+.app-content-header {
+  padding-top: 1.25rem !important;
+  padding-bottom: 0.75rem !important;
+}
+
+.app-content-header h3 {
+  font-weight: 700;
+  font-size: 1.45rem;
+  color: #111827;
+}
+
+.breadcrumb {
+  --bs-breadcrumb-divider: "›";
+  font-size: 0.875rem;
+}
+
+/* =====================================================================
+   Sidebar (AdminLTE 4 dark sidebar, tuned through its own --lte-* variables
+   so AdminLTE keeps controlling layout: arrow position, mini/collapse mode)
+   ===================================================================== */
+.app-sidebar,
+[data-bs-theme=dark].app-sidebar {
+  --lte-sidebar-width: 260px;
+  --lte-sidebar-color: #c2c7d0;
+  --lte-sidebar-hover-color: #fff;
+  --lte-sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --lte-sidebar-active-color: #fff;
+  --lte-sidebar-menu-active-bg: var(--seals-primary);
+  --lte-sidebar-menu-active-color: #fff;
+  --lte-sidebar-submenu-bg: transparent;
+  --lte-sidebar-submenu-color: #b4bcc8;
+  --lte-sidebar-submenu-hover-color: #fff;
+  --lte-sidebar-submenu-hover-bg: rgba(255, 255, 255, 0.08);
+  --lte-sidebar-submenu-active-color: #fff;
+  --lte-sidebar-submenu-active-bg: rgba(255, 255, 255, 0.14);
+  --lte-sidebar-header-color: #7d8794;
+  background-color: #1f2d3d !important;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.22) !important;
+}
+
+.app-sidebar .sidebar-brand {
+  border-bottom: 1px solid #4b545c;
+  background-color: #1a2533;
+}
+
+.app-sidebar .sidebar-wrapper {
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.app-sidebar .sidebar-wrapper::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-radius: 1rem;
+}
+
+/* Section titles: small caps line with a divider, like the AdminLTE demo */
+.app-sidebar .sidebar-menu .nav-header {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1rem 0.75rem 0.4rem;
+}
+
+.app-sidebar .sidebar-menu .nav-link {
+  padding: 0.55rem 0.75rem;
+}
+
+.app-sidebar .sidebar-menu .nav-icon {
+  font-size: 1.05rem;
+}
+
+/* Active top-level item: primary pill with depth (AdminLTE "elevation") */
+.app-sidebar .sidebar-menu > .nav-item > .nav-link.active {
+  box-shadow: 0 3px 8px rgba(var(--seals-primary-rgb), 0.45);
+}
+
+/* Open tree parent: soft highlight (its active child carries the strong colour) */
+.app-sidebar .sidebar-menu > .nav-item.menu-open > .nav-link,
+.app-sidebar .sidebar-menu > .nav-item.menu-open > .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Tree children: indented, slightly smaller, guide line on the left */
+.app-sidebar .sidebar-menu .nav-treeview {
+  position: relative;
+  margin: 0.1rem 0 0.35rem;
+}
+
+.app-sidebar .sidebar-menu .nav-treeview::before {
+  content: "";
+  position: absolute;
+  left: 1.3rem;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.app-sidebar .sidebar-menu .nav-treeview > .nav-item > .nav-link {
+  padding-left: 2rem;
+  font-size: 0.95rem;
+}
+
+.app-sidebar .sidebar-menu .nav-treeview > .nav-item > .nav-link .nav-icon {
+  font-size: 0.95rem;
+}
+
+.app-sidebar .sidebar-menu .nav-treeview > .nav-item > .nav-link.active {
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--seals-primary);
+}
+
+/* Collapsed (mini) sidebar: icons only, no tree indent or guide line */
+body.sidebar-mini.sidebar-collapse .app-sidebar:not(:hover) .nav-treeview > .nav-item > .nav-link {
+  padding-left: 0.75rem;
+}
+
+body.sidebar-mini.sidebar-collapse .app-sidebar:not(:hover) .nav-treeview::before {
+  display: none;
+}
+
+/* Footer */
+.app-footer {
+  border-top: 1px solid var(--seals-border);
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+/* Dashboard stat boxes (AdminLTE small-box / info-box): rounded with depth */
+.small-box {
+  border-radius: var(--seals-radius);
+  box-shadow: var(--seals-shadow);
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.small-box:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--seals-shadow-lg);
+}
+
+.info-box {
+  border-radius: var(--seals-radius);
+  border: 1px solid var(--seals-border);
+  box-shadow: var(--seals-shadow);
+}
+
+.info-box .info-box-icon {
+  border-radius: 0.6rem;
+}
+
+/* Dropdowns */
+.dropdown-menu {
+  border: 1px solid var(--seals-border);
+  border-radius: var(--seals-radius);
+  box-shadow: var(--seals-shadow-lg);
+}
+
+/* Thin, unobtrusive scrollbars (Chromium / Edge / Firefox) */
+html,
+.table-responsive,
+.modal-body {
+  scrollbar-width: thin;
+  scrollbar-color: #c3cbd8 transparent;
+}
+
+/* Keyboard users always see where they are */
+:focus-visible {
+  outline: 2px solid rgba(var(--seals-primary-rgb), 0.6);
+  outline-offset: 2px;
+}
+
+.form-control:focus-visible,
+.form-select:focus-visible,
+.btn:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .small-box,
+  .btn,
+  .app-sidebar .nav-arrow {
+    transition: none;
+  }
 }
 
 /* Shown only on paper */
