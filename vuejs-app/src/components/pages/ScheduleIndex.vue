@@ -54,9 +54,7 @@
             </p>
             <WeeklyTimetable v-else :schedules="timetable" :linkable="userStore.can('schedules.manage')" />
           </div>
-          <div v-if="timetableLoading" class="card-loading-overlay">
-            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">{{ $t("Loading...") }}</span></div>
-          </div>
+          <LoadingState v-if="timetableLoading" overlay />
         </div>
 
         <!-- List -->
@@ -117,6 +115,7 @@ import { t } from "@/i18n";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import CustomTablePaginated from "@/components/includes/controls/CustomTablePaginated.vue";
+import LoadingState from "@/components/includes/controls/LoadingState.vue";
 import PageHeader from "@/components/includes/controls/PageHeader.vue";
 import StatusBadge from "@/components/includes/controls/StatusBadge.vue";
 import WeeklyTimetable from "@/components/includes/controls/WeeklyTimetable.vue";

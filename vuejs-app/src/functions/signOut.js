@@ -21,7 +21,7 @@ export function useSignOut() {
 
     LoadingModal('Signing out...');
     await userStore.signOut();
-    CloseModal();
+    await CloseModal();
     router.replace({ name: 'auth.signin' });
   };
 }

@@ -4,19 +4,36 @@ import { t } from '@/i18n';
 // Texts (including messages that come from the API) are passed through t(): a known English
 // sentence is shown in the chosen language, anything else is shown as it is.
 
-// Blocking spinner for mutations (closed by the next Swal call or CloseModal)
+// Blocking spinner for mutations: a title such as "Loading..." with the spinner under it.
+// It stays at least LOADING_MIN_MS, so a fast answer does not make it flash and vanish:
+// await waitForLoading() (or CloseModal) before showing what comes next.
+const LOADING_MIN_MS = 1200;
+let loadingOpenedAt = 0;
+
 export const LoadingModal = (text = 'Loading...') => {
+  loadingOpenedAt = Date.now();
   Swal.fire({
-    text: t(text),
+    title: t(text),
     allowOutsideClick: false,
     allowEscapeKey: false,
     showConfirmButton: false,
-    width: '220px',
+    width: '260px',
+    customClass: { popup: 'swal-loading' },
     didOpen: () => Swal.showLoading(),
   });
 };
 
-export const CloseModal = () => Swal.close();
+// Resolves once the loading popup has been shown for its minimum time
+export const waitForLoading = () => {
+  const remaining = loadingOpenedAt + LOADING_MIN_MS - Date.now();
+  loadingOpenedAt = 0;
+  return remaining > 0 ? new Promise((resolve) => setTimeout(resolve, remaining)) : Promise.resolve();
+};
+
+export const CloseModal = async () => {
+  await waitForLoading();
+  Swal.close();
+};
 
 // School theme blue (main.css --seals-primary)
 const PRIMARY = '#2160c4';

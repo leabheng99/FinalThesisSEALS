@@ -927,4 +927,12 @@ export default {
   'e.g. Oct – Dec 2026': 'ឧ. តុលា – ធ្នូ 2026',
   'e.g. R101': 'ឧ. R101',
   'e.g. T001': 'ឧ. T001',
+
+  // Dashboard charts
+  'Payments Collected': 'ប្រាក់ដែលបានប្រមូល',
+  'Last 6 months': '៦ ខែចុងក្រោយ',
+  'Total': 'សរុប',
+  'New Students': 'សិស្សថ្មី',
+  'Active Enrollments by Course': 'ការចុះឈ្មោះសកម្មតាមវគ្គសិក្សា',
+  'No active enrollments yet.': 'មិនទាន់មានការចុះឈ្មោះសកម្មនៅឡើយ។',
 };

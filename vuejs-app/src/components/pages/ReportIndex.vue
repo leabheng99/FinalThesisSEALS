@@ -219,9 +219,7 @@
               <button class="btn btn-outline-secondary" :disabled="meta.current_page >= meta.last_page" @click="reload(meta.current_page + 1)"><i class="bi bi-chevron-right"></i></button>
             </div>
           </div>
-          <div v-if="loading" class="card-loading-overlay">
-            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">{{ $t("Loading...") }}</span></div>
-          </div>
+          <LoadingState v-if="loading" overlay />
         </div>
       </div>
     </div>
@@ -231,6 +229,7 @@
 <script setup>
 import { computed, defineComponent, h, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import LoadingState from "@/components/includes/controls/LoadingState.vue";
 import PageHeader from "@/components/includes/controls/PageHeader.vue";
 import StatusBadge from "@/components/includes/controls/StatusBadge.vue";
 import { apiGetBranchOptions } from "@/functions/api/branch";

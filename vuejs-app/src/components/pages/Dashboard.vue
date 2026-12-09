@@ -7,32 +7,6 @@
         <LoadingState v-if="loading" />
 
         <template v-else-if="summary">
-          <!-- Greeting + the most used actions -->
-          <section class="hero mb-4">
-            <div class="hero-text">
-              <h2 class="hero-title">{{ greeting }}, {{ userStore.user?.name }}</h2>
-              <p class="hero-sub mb-0">
-                <span class="badge hero-badge me-1">{{ $t(userStore.roleName) }}</span>
-                <template v-if="userStore.user?.branch"><i class="bi bi-building ms-1 me-1"></i>{{ userStore.user.branch.branch_name }}</template>
-                <template v-if="summary.users"><span class="mx-2 opacity-50">|</span>{{ $t("{a} of {b} user account(s) enabled", { a: summary.users.enabled, b: summary.users.total }) }}</template>
-              </p>
-            </div>
-            <div class="hero-actions">
-              <router-link v-if="userStore.can('students.manage')" :to="{ name: 'students.create' }" class="btn btn-light">
-                <i class="bi bi-person-plus me-1"></i>{{ $t("Register Student") }}
-              </router-link>
-              <router-link v-if="userStore.can('classes.manage')" :to="{ name: 'classes.create' }" class="btn btn-outline-light">
-                <i class="bi bi-plus-lg me-1"></i>{{ $t("Add Class") }}
-              </router-link>
-              <router-link v-if="userStore.can('payments.view')" :to="{ name: 'payments' }" class="btn btn-outline-light">
-                <i class="bi bi-cash-coin me-1"></i>{{ $t("Payments") }}
-              </router-link>
-              <router-link v-if="userStore.can(['reports.students', 'reports.financial'])" :to="{ name: 'reports' }" class="btn btn-outline-light">
-                <i class="bi bi-bar-chart-line me-1"></i>{{ $t("Reports") }}
-              </router-link>
-            </div>
-          </section>
-
           <!-- Students / classes / money (depending on the user's permissions) -->
           <div v-if="summary.students || summary.classes || summary.finance" class="row g-3 mb-4">
             <div v-if="summary.students" class="col-xl-3 col-sm-6">
@@ -77,16 +51,6 @@
             </div>
           </div>
 
-          <div v-if="summary.finance && summary.finance.outstanding > 0" class="alert alert-warning d-flex flex-wrap align-items-center gap-2 mb-4">
-            <i class="bi bi-hourglass-split fs-4"></i>
-            <div class="me-auto">
-              {{ $t("{amount} outstanding on {n} enrollment(s).", { amount: formatMoney(summary.finance.outstanding), n: summary.finance.outstanding_count }) }}
-            </div>
-            <router-link v-if="userStore.can('reports.financial')" :to="{ name: 'reports', query: { tab: 'balances' } }" class="btn btn-sm btn-warning">
-              {{ $t("View balances") }} <i class="bi bi-arrow-right ms-1"></i>
-            </router-link>
-          </div>
-
           <!-- School structure -->
           <div class="row g-3 mb-4">
             <div class="col-xl-3 col-6">
@@ -127,32 +91,57 @@
             </div>
           </div>
 
-          <div class="row">
-            <!-- Today's sessions: who teaches what, where, when -->
-            <div class="col-lg-8">
-              <div class="card mb-4">
-                <div class="card-header d-flex flex-wrap align-items-center gap-2">
-                  <h3 class="card-title me-auto"><i class="bi bi-calendar-day me-2 text-primary"></i>{{ $t("Today's Teaching Sessions") }} <span class="text-secondary fw-normal">· {{ todayLabel }}</span></h3>
-                  <router-link :to="{ name: 'schedules' }" class="btn btn-sm btn-outline-primary">{{ $t("Full timetable") }} <i class="bi bi-arrow-right ms-1"></i></router-link>
+          <!-- Charts: the last 6 months and where students are enrolled -->
+          <div v-if="summary.finance?.by_month || summary.students?.by_month" class="row g-3 mb-4">
+            <div v-if="summary.finance?.by_month" class="col-xl-4 col-lg-6">
+              <div class="card chart-card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="bi bi-cash-stack me-2 text-primary"></i>{{ $t("Payments Collected") }}</h3>
+                  <div class="chart-sub">{{ $t("Last 6 months") }} · {{ $t("Total") }} <strong>{{ formatMoney(sumOf(summary.finance.by_month)) }}</strong></div>
                 </div>
-                <div class="card-body p-0">
-                  <ScheduleTable :schedules="summary.today" empty-text="No teaching sessions scheduled today." />
+                <div class="card-body">
+                  <BarChart :items="monthItems(summary.finance.by_month)" :format="formatMoney" :format-axis="formatMoneyAxis"
+                    :aria-label="$t('Payments Collected')" />
+                </div>
+                <div v-if="summary.finance.outstanding > 0" class="card-footer chart-foot">
+                  <i class="bi bi-hourglass-split me-1"></i>
+                  {{ $t("{amount} outstanding on {n} enrollment(s).", { amount: formatMoney(summary.finance.outstanding), n: summary.finance.outstanding_count }) }}
+                  <router-link v-if="userStore.can('reports.financial')" :to="{ name: 'reports', query: { tab: 'balances' } }" class="ms-1">{{ $t("View balances") }}</router-link>
                 </div>
               </div>
             </div>
-            <div class="col-lg-4">
-              <div class="card mb-4">
-                <div class="card-header"><h3 class="card-title"><i class="bi bi-journal-bookmark me-2 text-primary"></i>{{ $t("Courses") }}</h3></div>
-                <ul class="list-group list-group-flush">
-                  <li v-for="c in summary.courses" :key="c.id" class="list-group-item d-flex align-items-center gap-1 py-3">
-                    <router-link v-if="userStore.can('classes.view')" :to="{ name: 'classes', query: { course_id: c.id } }" class="me-auto fw-semibold text-decoration-none">{{ c.course_name }}</router-link>
-                    <span v-else class="me-auto fw-semibold">{{ c.course_name }}</span>
-                    <StatusBadge v-if="c.status !== 'active'" type="course" :status="c.status" class="me-1" />
-                    <span class="badge text-bg-success" :title="$t('{n} open class(es)', { n: c.open_classes_count })">{{ $t("{n} classes", { n: c.open_classes_count }) }}</span>
-                    <span class="badge text-bg-primary" :title="$t('{n} active session(s)', { n: c.schedules_count })">{{ $t("{n} sessions", { n: c.schedules_count }) }}</span>
-                  </li>
-                  <li v-if="!summary.courses?.length" class="list-group-item text-secondary text-center py-4">{{ $t("No courses yet.") }}</li>
-                </ul>
+
+            <div v-if="summary.students?.by_month" class="col-xl-4 col-lg-6">
+              <div class="card chart-card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="bi bi-person-plus me-2 text-primary"></i>{{ $t("New Students") }}</h3>
+                  <div class="chart-sub">{{ $t("Last 6 months") }} · {{ $t("Total") }} <strong>{{ formatNumber(sumOf(summary.students.by_month)) }}</strong></div>
+                </div>
+                <div class="card-body">
+                  <BarChart :items="monthItems(summary.students.by_month)" :format="formatNumber" :format-axis="formatNumber" integer
+                    :aria-label="$t('New Students')" />
+                </div>
+              </div>
+            </div>
+
+            <div v-if="summary.students?.by_course" class="col-xl-4">
+              <div class="card chart-card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="bi bi-journal-bookmark me-2 text-primary"></i>{{ $t("Active Enrollments by Course") }}</h3>
+                  <div class="chart-sub">{{ $t("Total") }} <strong>{{ formatNumber(sumOf(summary.students.by_course)) }}</strong></div>
+                </div>
+                <div class="card-body">
+                  <ul v-if="summary.students.by_course.length" class="hbar-list">
+                    <li v-for="c in summary.students.by_course" :key="c.id">
+                      <div class="hbar-head">
+                        <span class="hbar-name">{{ c.course_name }}</span>
+                        <span class="hbar-value">{{ formatNumber(c.total) }}</span>
+                      </div>
+                      <div class="hbar-track"><div class="hbar-fill" :style="{ width: `${(c.total / courseMax) * 100}%` }"></div></div>
+                    </li>
+                  </ul>
+                  <p v-else class="text-secondary text-center py-5 mb-0">{{ $t("No active enrollments yet.") }}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -163,11 +152,10 @@
 </template>
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { formatWeekday, t } from "@/i18n";
+import { formatMonthShort } from "@/i18n";
+import BarChart from "@/components/includes/controls/BarChart.vue";
 import LoadingState from "@/components/includes/controls/LoadingState.vue";
 import PageHeader from "@/components/includes/controls/PageHeader.vue";
-import ScheduleTable from "@/components/includes/controls/ScheduleTable.vue";
-import StatusBadge from "@/components/includes/controls/StatusBadge.vue";
 import { apiGetDashboardSummary } from "@/functions/api/dashboard";
 import { formatMoney, formatNumber } from "@/functions/format";
 import { ErrorModal } from "@/functions/swal";
@@ -176,10 +164,13 @@ import { useUserStore } from "@/stores/user";
 const userStore = useUserStore();
 const summary = ref(null);
 const loading = ref(true);
-const todayLabel = computed(() => formatWeekday());
 
-const hour = new Date().getHours();
-const greeting = computed(() => t(hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"));
+// Chart helpers: [{ month: "2026-12", total }] -> [{ label: "Dec", value }]
+const monthItems = (rows) => rows.map((r) => ({ label: formatMonthShort(new Date(`${r.month}-01T00:00:00`)), value: r.total }));
+const sumOf = (rows) => rows.reduce((sum, r) => sum + Number(r.total || 0), 0);
+const courseMax = computed(() => Math.max(1, ...(summary.value?.students?.by_course || []).map((c) => c.total)));
+// Axis: "$15", or "$1.2k" from a thousand up
+const formatMoneyAxis = (v) => (v >= 1000 ? `$${+(v / 1000).toFixed(1)}k` : `$${+v.toFixed(2)}`);
 
 onMounted(async () => {
   try {
@@ -194,48 +185,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* Greeting banner */
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.5rem 1.75rem;
-  border-radius: var(--seals-radius);
-  color: #fff;
-  background:
-    radial-gradient(circle at 90% -20%, rgba(255, 255, 255, 0.18), transparent 45%),
-    linear-gradient(120deg, #2160c4 0%, #163f86 60%, #0d2147 100%);
-  box-shadow: 0 10px 30px rgba(33, 96, 196, 0.25);
-}
-
-.hero-title {
-  font-size: 1.45rem;
-  font-weight: 700;
-  margin-bottom: 0.35rem;
-}
-
-.hero-sub {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.92rem;
-}
-
-.hero-badge {
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.hero-actions .btn-light {
-  color: var(--seals-primary);
-}
-
 /* Main stat cards (whole card is a link) */
 .stat-card {
   display: flex;
@@ -352,6 +301,77 @@ onMounted(async () => {
 .tone-amber .stat-icon { background: #fef4e2; color: #b45309; }
 .mini-icon.tone-cyan { background: #e4f6fa; color: #0e7490; }
 .mini-icon.tone-slate { background: #eef1f6; color: #475569; }
+
+/* Chart cards */
+.chart-card .card-header {
+  display: block;
+}
+
+.chart-card .card-title {
+  float: none;
+  margin: 0;
+}
+
+.chart-sub {
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.chart-sub strong {
+  color: #111827;
+}
+
+.chart-foot {
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.82rem;
+}
+
+/* Horizontal bars: one row per course */
+.hbar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.hbar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  margin-bottom: 0.3rem;
+}
+
+.hbar-name {
+  color: #374151;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hbar-value {
+  font-weight: 700;
+  color: #111827;
+}
+
+.hbar-track {
+  height: 10px;
+  border-radius: 4px;
+  background: #eef1f6;
+  overflow: hidden;
+}
+
+.hbar-fill {
+  height: 100%;
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--seals-primary, #2160c4);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .stat-card {

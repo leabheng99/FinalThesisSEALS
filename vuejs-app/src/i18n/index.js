@@ -89,3 +89,9 @@ export function formatMonthYear(date) {
   if (locale.value === 'km') return `${KM_MONTHS[date.getMonth()]} ${khmerDigits(date.getFullYear())}`;
   return date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 }
+
+/** Short month name for chart axes, e.g. "ធ្នូ" / "Dec". */
+export function formatMonthShort(date) {
+  if (locale.value === 'km') return KM_MONTHS[date.getMonth()];
+  return date.toLocaleDateString('en-GB', { month: 'short' });
+}

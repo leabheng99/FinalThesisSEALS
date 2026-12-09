@@ -78,14 +78,13 @@
       </div>
     </div>
 
-    <div v-if="loading" class="card-loading-overlay">
-      <div class="spinner-border text-primary" role="status"><span class="visually-hidden">{{ $t("Loading...") }}</span></div>
-    </div>
+    <LoadingState v-if="loading" overlay />
   </div>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, watch } from "vue";
+import LoadingState from "@/components/includes/controls/LoadingState.vue";
 
 const PAGE_SIZES = [10, 25, 50, 100];
 

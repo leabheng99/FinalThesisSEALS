@@ -530,3 +530,24 @@ html,
     background: #fff !important;
   }
 }
+
+/* ---------- Loading popup (LoadingModal in functions/swal.js) ---------- */
+.swal2-popup.swal-loading {
+  padding: 1.75rem 1.25rem 2rem;
+  border-radius: 0.75rem;
+}
+.swal2-popup.swal-loading .swal2-title {
+  padding: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #595959;
+}
+.swal2-popup.swal-loading .swal2-actions {
+  margin-top: 1.25rem;
+}
+.swal2-popup.swal-loading .swal2-loader {
+  width: 2.5em;
+  height: 2.5em;
+  border-width: 0.3em;
+  border-color: var(--seals-primary, #2160c4) transparent var(--seals-primary, #2160c4) transparent;
+}

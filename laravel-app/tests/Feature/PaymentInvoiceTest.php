@@ -46,6 +46,23 @@ class PaymentInvoiceTest extends TestCase
         ], $overrides));
     }
 
+    public function test_dashboard_chart_data_by_month_and_course(): void
+    {
+        $this->pay(20)->assertStatus(201);
+        $this->pay(5, ['payment_date' => now()->subMonth()->startOfMonth()->toDateString()])->assertStatus(201);
+
+        Sanctum::actingAs(User::factory()->admin()->create());
+        $summary = $this->getJson('/api/dashboard')->assertOk()->json('summary');
+
+        // Six months, oldest first, ending with the current month
+        $this->assertCount(6, $summary['finance']['by_month']);
+        $this->assertSame(now()->format('Y-m'), end($summary['finance']['by_month'])['month']);
+        $this->assertEquals(20, $summary['finance']['by_month'][5]['total']);
+        $this->assertEquals(5, $summary['finance']['by_month'][4]['total']);
+        $this->assertSame(1, $summary['students']['by_month'][5]['total']);
+        $this->assertSame([['id' => $summary['students']['by_course'][0]['id'], 'course_name' => $summary['students']['by_course'][0]['course_name'], 'total' => 1]], $summary['students']['by_course']);
+    }
+
     public function test_full_payment_issues_a_consistent_invoice(): void
     {
         $invoiceId = $this->pay(45)
