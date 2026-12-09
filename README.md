@@ -209,5 +209,3 @@ fully paid balances, and refunds.
   The MySQL run matters: MySQL is stricter (types, `ONLY_FULL_GROUP_BY`) and caught bugs SQLite did not.
   Create the test database once with
   `docker exec school-mysql-container sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS school_management_testing; GRANT ALL ON school_management_testing.* TO \"$MYSQL_USER\"@\"%\";"'`.
-#   F i n a l T h e s i s S E A L S  
- 
