@@ -48,7 +48,7 @@ class SettingsTest extends TestCase
         $this->putJson('/api/settings', $this->payload(['school_name' => '', 'exchange_rate' => 0, 'school_logo' => 'data:text/html;base64,AAAA']))
             ->assertStatus(422)->assertJsonValidationErrors(['school_name', 'exchange_rate', 'school_logo']);
 
-        Sanctum::actingAs(User::factory()->role('accountant')->create());
+        Sanctum::actingAs(User::factory()->role('admin')->create());
         $this->getJson('/api/settings')->assertOk();
         $this->putJson('/api/settings', $this->payload())->assertStatus(403);
     }

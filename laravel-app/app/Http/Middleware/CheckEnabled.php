@@ -21,6 +21,13 @@ class CheckEnabled
             ], 403);
         }
 
+        // Every account except the Director works inside one branch
+        if ($request->user()->isMissingBranch()) {
+            return response([
+                'message' => 'Unauthorized. Your account is not assigned to a branch. Please contact the Director.'
+            ], 403);
+        }
+
         return $next($request);
     }
 }

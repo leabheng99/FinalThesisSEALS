@@ -112,7 +112,7 @@ class StudentReportScopeTest extends TestCase
         $theirs = $this->makeStudent($this->branchB, 'Theirs');
         $theirClass = $this->makeClass($this->branchB, $this->term);
 
-        Sanctum::actingAs(User::factory()->role('branch_admin', $this->branchA->id)->create());
+        Sanctum::actingAs(User::factory()->role('manager', $this->branchA->id)->create());
 
         $this->getJson('/api/students')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('students.0.id', $mine->id);
         // Asking for another branch is ignored

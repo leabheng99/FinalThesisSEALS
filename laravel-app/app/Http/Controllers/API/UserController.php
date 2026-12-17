@@ -24,7 +24,7 @@ class UserController extends Controller
             ->with(['role', 'branch:id,branch_code,branch_name', 'teacher:id,teacher_code,full_name'])
             ->search($request->input('keyword'))
             ->when($request->input('role_id'), fn ($q, $v) => $q->where('role_id', $v))
-            ->when($request->input('branch_id'), fn ($q, $v) => $q->where('branch_id', $v))
+            ->when($this->branchFilter($request), fn ($q, $v) => $q->where('branch_id', $v))
             ->when($request->input('status'), fn ($q, $status) => $q->where('status', $status))
             ->orderByDesc('id')
             ->paginate($request->input('per_page', 25), ['*'], 'page', $request->input('page', 1));
@@ -35,10 +35,10 @@ class UserController extends Controller
         ], 200);
     }
 
-    public function readUser(int $id)
+    public function readUser(Request $request, int $id)
     {
         return response([
-            'user' => new UserResource(User::findOrFail($id)),
+            'user' => new UserResource($this->findManagedUser($request, $id)),
         ], 200);
     }
 
@@ -60,16 +60,16 @@ class UserController extends Controller
 
     public function updateUser(UpdateUserRequest $request, int $id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->findManagedUser($request, $id);
         $isSelf = $request->user()->id === $user->id;
-        if ($user->isSuperAdmin() && !$request->user()->isSuperAdmin()) {
-            abort(403, 'Only a Super Admin can change a Super Admin account.');
+        if ($user->isDirector() && !$request->user()->isDirector()) {
+            abort(403, 'Only the Director can change the Director account.');
         }
         $data = $this->assignmentRules($request->validated(), $request->user());
 
         // An administrator cannot lock themself out
-        $superAdminRole = Role::where('slug', Permissions::SUPER_ADMIN)->value('id');
-        if ($isSelf && $user->isSuperAdmin() && ((int) $data['role_id'] !== $superAdminRole || $data['status'] !== 'ENABLED')) {
+        $directorRole = Role::where('slug', Permissions::DIRECTOR)->value('id');
+        if ($isSelf && $user->isDirector() && ((int) $data['role_id'] !== $directorRole || $data['status'] !== 'ENABLED')) {
             return $this->selfLockoutResponse();
         }
 
@@ -96,13 +96,13 @@ class UserController extends Controller
 
     public function updateUserStatus(UpdateUserStatusRequest $request, int $id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->findManagedUser($request, $id);
 
         if ($request->user()->id === $user->id) {
             return $this->selfLockoutResponse();
         }
-        if ($user->isSuperAdmin() && !$request->user()->isSuperAdmin()) {
-            abort(403, 'Only a Super Admin can change a Super Admin account.');
+        if ($user->isDirector() && !$request->user()->isDirector()) {
+            abort(403, 'Only the Director can change the Director account.');
         }
 
         DB::transaction(function () use ($request, $user) {
@@ -121,15 +121,15 @@ class UserController extends Controller
 
     public function deleteUser(Request $request, int $id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->findManagedUser($request, $id);
 
         if ($request->user()->id === $user->id) {
             return response([
                 'message' => 'You cannot delete your own account.',
             ], 422);
         }
-        if ($user->isSuperAdmin() && !$request->user()->isSuperAdmin()) {
-            abort(403, 'Only a Super Admin can delete a Super Admin account.');
+        if ($user->isDirector() && !$request->user()->isDirector()) {
+            abort(403, 'Only the Director can delete the Director account.');
         }
 
         try {
@@ -153,20 +153,24 @@ class UserController extends Controller
     }
 
     /**
-     * Branch Admins must have a branch; Teacher accounts must be linked to a teacher;
-     * a Super Admin is never limited to a branch.
+     * Every account except the Director must have a branch (and a non-Director may only assign
+     * their own branch); Teacher accounts must be linked to a teacher;
+     * the Director is never limited to a branch.
      */
     private function assignmentRules(array $data, User $actor): array
     {
         $role = Role::findOrFail($data['role_id']);
         $errors = [];
 
-        if ($role->isSuperAdmin() && !$actor->isSuperAdmin()) {
-            abort(403, 'Only a Super Admin can grant the Super Admin role.');
+        if ($role->isDirector() && !$actor->isDirector()) {
+            abort(403, 'Only the Director can grant the Director role.');
         }
 
-        if (in_array($role->slug, Permissions::BRANCH_REQUIRED_ROLES, true) && empty($data['branch_id'])) {
-            $errors['branch_id'] = "A {$role->name} must be assigned to a branch.";
+        if (!empty($data['branch_id']) && !$actor->canAccessBranch($data['branch_id'])) {
+            abort(403, 'You can only assign users to your own branch.');
+        }
+        if ($role->requiresBranch() && empty($data['branch_id'])) {
+            $errors['branch_id'] = 'Every role except the Director must be assigned to a branch.';
         }
         if (in_array($role->slug, Permissions::TEACHER_REQUIRED_ROLES, true) && empty($data['teacher_id'])) {
             $errors['teacher_id'] = 'A Teacher account must be linked to a teacher record.';
@@ -175,7 +179,7 @@ class UserController extends Controller
             throw ValidationException::withMessages($errors);
         }
 
-        if ($role->isSuperAdmin()) {
+        if ($role->isDirector()) {
             $data['branch_id'] = null;
         }
         if (!in_array($role->slug, Permissions::TEACHER_REQUIRED_ROLES, true)) {
@@ -185,12 +189,23 @@ class UserController extends Controller
         return $data;
     }
 
+    /**
+     * A user account the actor may manage: branch-limited actors only reach accounts of their own
+     * branch (404 otherwise, so ids of other branches are not revealed).
+     */
+    private function findManagedUser(Request $request, int $id): User
+    {
+        return User::query()
+            ->when($request->user()->branchScope() !== null, fn ($q) => $q->where('branch_id', $request->user()->branchScope()))
+            ->findOrFail($id);
+    }
+
     private function selfLockoutResponse()
     {
         return response([
-            'message' => 'You cannot disable your own account or remove your own Super Admin role.',
+            'message' => 'You cannot disable your own account or remove your own Director role.',
             'errors' => [
-                'status' => ['You cannot disable your own account or remove your own Super Admin role.'],
+                'status' => ['You cannot disable your own account or remove your own Director role.'],
             ],
         ], 422);
     }

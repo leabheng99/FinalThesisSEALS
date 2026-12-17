@@ -21,8 +21,13 @@ class Role extends Model
         return $this->hasMany(User::class);
     }
 
-    public function isSuperAdmin(): bool
+    public function isDirector(): bool
     {
-        return $this->slug === Permissions::SUPER_ADMIN;
+        return $this->slug === Permissions::DIRECTOR;
+    }
+
+    public function requiresBranch(): bool
+    {
+        return Permissions::requiresBranch($this->slug);
     }
 }

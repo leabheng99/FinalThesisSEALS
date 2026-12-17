@@ -25,7 +25,8 @@ class ClassroomController extends Controller
             ->with(self::BRANCH_COLUMNS)
             ->withCount(['schedules' => fn ($q) => $q->where('status', 'active'), 'classes as open_classes_count' => fn ($q) => $q->where('status', 'open')])
             ->search($request->input('keyword'))
-            ->when($request->input('branch_id'), fn ($q, $branchId) => $q->where('branch_id', $branchId))
+            ->visibleTo($request->user())
+            ->when($this->branchFilter($request), fn ($q, $branchId) => $q->where('branch_id', $branchId))
             ->when($request->input('status'), fn ($q, $status) => $q->where('status', $status))
             ->orderByDesc('id')
             ->paginate($request->input('per_page', 25), ['*'], 'page', $request->input('page', 1));
@@ -39,10 +40,11 @@ class ClassroomController extends Controller
     /**
      * All classrooms with their branch, for dropdowns (not paginated).
      */
-    public function getClassroomOptions()
+    public function getClassroomOptions(Request $request)
     {
         $classrooms = Classroom::query()
             ->with(self::BRANCH_COLUMNS)
+            ->visibleTo($request->user())
             ->select(['id', 'branch_id', 'classroom_code', 'classroom_name', 'capacity', 'status'])
             ->orderBy('branch_id')
             ->orderBy('classroom_code')
@@ -70,7 +72,7 @@ class ClassroomController extends Controller
     /**
      * Classroom details including its teaching sessions (course, teacher, days and time).
      */
-    public function readClassroom(int $id)
+    public function readClassroom(Request $request, int $id)
     {
         $classroom = Classroom::query()
             ->with([
@@ -80,6 +82,7 @@ class ClassroomController extends Controller
                     ->orderBy('start_time'),
             ])
             ->withCount(['schedules' => fn ($q) => $q->where('status', 'active')])
+            ->visibleTo($request->user())
             ->findOrFail($id);
 
         // The parent classroom is already loaded: attach it to each session without extra queries

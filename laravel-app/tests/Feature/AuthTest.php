@@ -105,7 +105,7 @@ class AuthTest extends TestCase
         $this->artisan('app:create-admin', ['--name' => 'Root', '--username' => 'root', '--password' => 'Strong123'])
             ->assertSuccessful();
         $this->assertDatabaseHas('users', ['username' => 'root', 'status' => 'ENABLED']);
-        $this->assertTrue(\App\Models\User::where('username', 'root')->first()->isSuperAdmin());
+        $this->assertTrue(\App\Models\User::where('username', 'root')->first()->isDirector());
 
         // Running again never overwrites the existing account
         Artisan::call('app:create-admin', ['--name' => 'X', '--username' => 'root', '--password' => 'Other999']);
@@ -117,7 +117,7 @@ class AuthTest extends TestCase
         \Laravel\Sanctum\Sanctum::actingAs(User::factory()->admin()->create());
         $this->postJson('/api/users', [
             'name' => 'Sok', 'username' => 'sok.reg', 'password' => 'Secret123',
-            'role_id' => $this->roleId('registrar'), 'status' => 'ENABLED',
+            'role_id' => $this->roleId('admin'), 'branch_id' => \App\Models\Branch::create(['branch_code' => 'B1', 'branch_name' => 'B1', 'phone' => '012345678', 'address' => 'x', 'status' => 'active'])->id, 'status' => 'ENABLED',
         ])->assertStatus(201)->assertJsonMissingPath('user.email');
 
         $this->app['auth']->forgetGuards();

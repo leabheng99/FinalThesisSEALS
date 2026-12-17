@@ -23,6 +23,9 @@ class User extends Authenticatable
 
     public const STATUSES = ['ENABLED', 'DISABLED'];
 
+    /** Branch scope of a branch-limited account that has no branch: matches nothing. */
+    public const NO_BRANCH = -1;
+
     /** @var array<string>|null permission slugs, cached for the lifetime of this instance */
     private ?array $permissionSlugs = null;
 
@@ -62,9 +65,19 @@ class User extends Authenticatable
         return $this->role?->slug;
     }
 
-    public function isSuperAdmin(): bool
+    /** The Director has every permission and works with every branch. */
+    public function isDirector(): bool
     {
-        return $this->roleSlug() === Permissions::SUPER_ADMIN;
+        return $this->roleSlug() === Permissions::DIRECTOR;
+    }
+
+    /**
+     * A branch-limited account that has no branch yet. It is refused at sign-in and on every request
+     * (CheckEnabled) instead of silently seeing nothing, or worse, everything.
+     */
+    public function isMissingBranch(): bool
+    {
+        return !$this->isDirector() && !$this->branch_id;
     }
 
     public function isTeacher(): bool
@@ -83,7 +96,7 @@ class User extends Authenticatable
     public function permissionSlugs(): array
     {
         if ($this->permissionSlugs === null) {
-            if ($this->isSuperAdmin()) {
+            if ($this->isDirector()) {
                 $this->permissionSlugs = array_keys(Permissions::ALL);
             } else {
                 $this->loadMissing('role.permissions');
@@ -95,15 +108,23 @@ class User extends Authenticatable
 
     public function hasPermission(string $slug): bool
     {
-        return $this->isSuperAdmin() || in_array($slug, $this->permissionSlugs(), true);
+        return $this->isDirector() || in_array($slug, $this->permissionSlugs(), true);
     }
 
     /**
-     * The only branch this user may work with, or NULL when the user may work with every branch.
+     * The only branch this user may work with, or NULL when the user may work with every branch
+     * (the Director only).
+     *
+     * A branch-limited user without a branch gets NO_BRANCH (-1): it matches no branch id, and it is
+     * truthy, so filters written as ->when($scope, ...) still apply. A missing assignment must never
+     * widen access.
      */
     public function branchScope(): ?int
     {
-        return $this->isSuperAdmin() ? null : $this->branch_id;
+        if ($this->isDirector()) {
+            return null;
+        }
+        return $this->branch_id ? (int) $this->branch_id : self::NO_BRANCH;
     }
 
     public function canAccessBranch(int|string|null $branchId): bool

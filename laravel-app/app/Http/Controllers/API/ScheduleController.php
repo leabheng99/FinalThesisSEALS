@@ -41,7 +41,8 @@ class ScheduleController extends Controller
             ->when($request->input('course_id'), fn ($q, $v) => $q->where('course_id', $v))
             ->when($request->input('teacher_id'), fn ($q, $v) => $q->where('teacher_id', $v))
             ->when($request->input('classroom_id'), fn ($q, $v) => $q->where('classroom_id', $v))
-            ->when($request->input('branch_id'), fn ($q, $v) => $q->whereHas('classroom', fn ($c) => $c->where('branch_id', $v)))
+            ->visibleTo($request->user())
+            ->when($this->branchFilter($request), fn ($q, $v) => $q->whereHas('classroom', fn ($c) => $c->where('branch_id', $v)))
             ->when($request->input('day'), fn ($q, $v) => $q->onDay((int) $v))
             ->when($request->input('status'), fn ($q, $v) => $q->where('status', $v))
             ->when($keyword, fn ($q) => $q->where(function ($q) use ($keyword) {
@@ -80,10 +81,10 @@ class ScheduleController extends Controller
         ], 200);
     }
 
-    public function readSchedule(int $id)
+    public function readSchedule(Request $request, int $id)
     {
         return response([
-            'schedule' => new ScheduleResource(Schedule::with(self::RELATIONS)->findOrFail($id)),
+            'schedule' => new ScheduleResource(Schedule::with(self::RELATIONS)->visibleTo($request->user())->findOrFail($id)),
         ], 200);
     }
 

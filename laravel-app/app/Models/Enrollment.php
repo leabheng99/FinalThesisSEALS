@@ -73,7 +73,7 @@ class Enrollment extends Model
     {
         $scope = $user->branchScope();
         $teacher = $user->isTeacher();
-        if ($scope || $teacher) {
+        if ($scope !== null || $teacher) {
             $query->whereHas('schoolClass', fn ($c) => $c->visibleTo($user));
         }
     }

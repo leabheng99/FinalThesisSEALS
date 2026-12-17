@@ -170,7 +170,7 @@ class ClassEnrollmentTest extends TestCase
         $class = $this->makeClass($this->branch, $this->term, ['capacity' => 1]);
         $this->enroll($this->makeStudent($this->branch, 'A')->id, $class->id)->assertStatus(201);
 
-        Sanctum::actingAs(User::factory()->role('registrar')->create());
+        Sanctum::actingAs(User::factory()->role('admin')->create());
         $this->enroll($this->makeStudent($this->branch, 'B')->id, $class->id, ['override_capacity' => true, 'override_reason' => 'Please let me'])
             ->assertStatus(422)->assertJsonValidationErrors(['class_id']);
     }

@@ -69,25 +69,29 @@ docker exec school-laravel-container php vendor/bin/phpunit -c phpunit.mysql.xml
 
 ## Roles
 
-Access is role-based (tables `roles`, `permissions`, `permission_role`). A Super Admin can change the matrix under
+Access is role-based (tables `roles`, `permissions`, `permission_role`). The Director can change the matrix under
 *Administration → Roles & Permissions*. Defaults:
 
 | Role | Default access |
 |---|---|
-| Super Admin | Everything, every branch |
-| Branch Admin | Classrooms, schedule, classes, students, enrollments, payments, refunds, voids, reports — **own branch only** (branch required) |
-| Registrar | Register / edit students, enroll, view classes and payments, student reports |
-| Accountant | Receive payments, issue invoices, void, refund, financial reports |
+| Director | Everything, every branch: courses, terms, users, roles, settings, audit log, all reports |
+| Manager | Classrooms, schedule, classes, students, enrollments, payments, refunds, voids, student and financial reports — **own branch** |
+| Admin | Register / edit students, enroll, take payments, manage the teaching schedule, student reports — **own branch** |
 | Teacher | Own classes and their student lists only (no money columns); must be linked to a teacher record |
-| Staff (view only) | Read-only (what the old `USER` level could do) |
+| Staff (view only) | Read-only view of classes, students and enrollments — **own branch** |
 
-Any non-Super-Admin user can be limited to one branch (`users.branch_id`): they then only see and change that
-branch's classes, students, enrollments, payments, invoices and reports, whatever filter they send.
-Only a Super Admin can create, change or delete a Super Admin. Disabled accounts cannot sign in and their tokens
-are revoked immediately. Branch, classroom, course, teacher and schedule data is readable by every signed-in user.
+Every user except the Director must be assigned to one branch (`users.branch_id`). They only see and change that
+branch's branches list, classrooms, teaching sessions, classes, students, enrollments, payments, invoices, reports and
+dashboard figures, whatever `branch_id` or record id they send (records of other branches answer 404 or 403).
+An account without a branch cannot sign in. Only the Director can create, change or delete the Director account.
+Disabled accounts cannot sign in and their tokens are revoked immediately. Courses and academic terms are a
+school-wide catalogue, readable by everyone.
 
-**Upgrade note:** existing `ADMIN` accounts become *Super Admin* and existing `USER` accounts become
-*Staff (view only)* — nobody gains or loses access. If permissions are added in a later version, run
+**Upgrade note (December 2026):** the migration `2026_12_11_000001_restructure_roles_director_manager_admin` renames
+*Super Admin → Director*, *Branch Admin → Manager* and *Registrar → Admin*, moves *Accountant* users into *Admin*, and
+resets the permissions of the built-in roles to the defaults above. If the school has exactly one branch, accounts
+without a branch are assigned to it; otherwise the Director must assign them (they are listed as *Not assigned* under
+*User Management*) before they can sign in again. If permissions are added in a later version, run
 `docker exec school-laravel-container php artisan app:sync-permissions`.
 
 ## API

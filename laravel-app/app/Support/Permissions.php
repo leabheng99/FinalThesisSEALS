@@ -6,17 +6,19 @@ namespace App\Support;
  * Catalogue of permissions and the default permission set of each built-in role.
  *
  * Reading branches, classrooms, courses, teachers and the teaching schedule is open to every
- * signed-in user, so those modules only have "manage" permissions.
+ * signed-in user (limited to their own branch), so those modules only have "manage" permissions.
  *
  * Roles are stored in the `roles` table and their permissions in `permission_role`; this class is
- * only the seed / sync source (see the roles migration and `php artisan app:sync-permissions`).
+ * only the seed / sync source (see the roles migrations and `php artisan app:sync-permissions`).
  */
 final class Permissions
 {
-    public const SUPER_ADMIN = 'super_admin';
-    public const BRANCH_ADMIN = 'branch_admin';
-    public const REGISTRAR = 'registrar';
-    public const ACCOUNTANT = 'accountant';
+    /** The one Director: every permission, every branch. */
+    public const DIRECTOR = 'director';
+    /** Runs one branch: classrooms, classes, schedules, students, finance and reports of that branch. */
+    public const MANAGER = 'manager';
+    /** Daily operations of one branch: registration + payment, schedules, student information. */
+    public const ADMIN = 'admin';
     public const TEACHER = 'teacher';
     public const STAFF = 'staff';
 
@@ -49,34 +51,36 @@ final class Permissions
     ];
 
     /**
-     * slug => [name, description, permissions]. The super admin implicitly has every permission.
+     * slug => [name, description, permissions]. The Director implicitly has every permission.
+     *
+     * Courses, academic terms, users, roles, settings and the audit log are school-wide, so only the
+     * Director manages them. Every other role works inside ONE branch (users.branch_id).
      */
     public const ROLES = [
-        self::SUPER_ADMIN => ['Super Admin', 'Full system access.', ['*']],
-        self::BRANCH_ADMIN => ['Branch Admin', 'Manages the assigned branch: classrooms, classes, students, payments and reports.', [
+        self::DIRECTOR => ['Director', 'Full access to all branches, reports and administration.', ['*']],
+        self::MANAGER => ['Manager', 'Manages the assigned branch: classrooms, classes, schedules, students, payments and reports.', [
             'classrooms.manage', 'schedules.manage', 'classes.view', 'classes.manage',
             'students.view', 'students.manage', 'enrollments.view', 'enrollments.manage', 'enrollments.override_capacity',
             'payments.view', 'payments.create', 'payments.void', 'payments.refund',
             'reports.students', 'reports.financial',
         ]],
-        self::REGISTRAR => ['Registrar', 'Registers students and manages enrollments.', [
-            'classes.view', 'students.view', 'students.manage', 'enrollments.view', 'enrollments.manage',
-            'payments.view', 'reports.students',
-        ]],
-        self::ACCOUNTANT => ['Accountant', 'Receives payments, issues invoices and views financial reports.', [
-            'classes.view', 'students.view', 'enrollments.view',
-            'payments.view', 'payments.create', 'payments.void', 'payments.refund', 'reports.financial',
+        self::ADMIN => ['Admin', 'Daily operations of the assigned branch: registers students, records payments, manages schedules.', [
+            'schedules.manage', 'classes.view', 'students.view', 'students.manage', 'enrollments.view', 'enrollments.manage',
+            'payments.view', 'payments.create', 'reports.students',
         ]],
         self::TEACHER => ['Teacher', 'Views assigned classes and their student lists.', [
             'classes.view',
         ]],
-        self::STAFF => ['Staff (view only)', 'Read-only access to school data.', [
+        self::STAFF => ['Staff (view only)', 'Read-only access to the data of the assigned branch.', [
             'classes.view', 'students.view', 'enrollments.view',
         ]],
     ];
 
-    /** Roles whose users must be assigned to one branch. */
-    public const BRANCH_REQUIRED_ROLES = [self::BRANCH_ADMIN];
+    /** Every role except the Director must be assigned to exactly one branch. */
+    public static function requiresBranch(?string $roleSlug): bool
+    {
+        return $roleSlug !== self::DIRECTOR;
+    }
 
     /** Roles whose users must be linked to a teacher record. */
     public const TEACHER_REQUIRED_ROLES = [self::TEACHER];

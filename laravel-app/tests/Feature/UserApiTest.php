@@ -12,11 +12,13 @@ class UserApiTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+    private \App\Models\Branch $branch;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->admin = User::factory()->admin()->create();
+        $this->branch = \App\Models\Branch::create(['branch_code' => 'B0', 'branch_name' => 'B0', 'phone' => '012345678', 'address' => 'x', 'status' => 'active']);
         Sanctum::actingAs($this->admin);
     }
 
@@ -30,7 +32,7 @@ class UserApiTest extends TestCase
     {
         $id = $this->postJson('/api/users', [
             'name' => 'Teacher', 'username' => 'teacher1', 'password' => 'Secret123',
-            'role_id' => $this->roleId('registrar'), 'status' => 'ENABLED',
+            'role_id' => $this->roleId('admin'), 'branch_id' => $this->branch->id, 'status' => 'ENABLED',
         ])->assertStatus(201)->json('user.id');
 
         $this->getJson('/api/users?keyword=Teacher')->assertOk()->assertJsonPath('meta.total', 1);
@@ -38,7 +40,7 @@ class UserApiTest extends TestCase
 
         $this->putJson("/api/users/{$id}", [
             'name' => 'Teacher 2', 'username' => 'teacher1', 'password' => '',
-            'role_id' => $this->roleId('registrar'), 'status' => 'ENABLED',
+            'role_id' => $this->roleId('admin'), 'branch_id' => $this->branch->id, 'status' => 'ENABLED',
         ])->assertOk()->assertJsonPath('user.name', 'Teacher 2');
 
         $this->patchJson("/api/users/{$id}/status", ['status' => 'DISABLED'])
@@ -55,7 +57,7 @@ class UserApiTest extends TestCase
             ->assertJsonValidationErrors(['name', 'username', 'password', 'role_id', 'status']);
 
         $this->postJson('/api/users', [
-            'name' => 'Dup', 'username' => $this->admin->username, 'password' => 'Secret123', 'role_id' => $this->roleId('registrar'), 'status' => 'ENABLED',
+            'name' => 'Dup', 'username' => $this->admin->username, 'password' => 'Secret123', 'role_id' => $this->roleId('admin'), 'status' => 'ENABLED',
         ])->assertStatus(422)->assertJsonValidationErrors(['username']);
     }
 
@@ -64,7 +66,7 @@ class UserApiTest extends TestCase
         $id = $this->admin->id;
         $this->patchJson("/api/users/{$id}/status", ['status' => 'DISABLED'])->assertStatus(422);
         $this->putJson("/api/users/{$id}", [
-            'name' => 'Me', 'username' => $this->admin->username, 'role_id' => $this->roleId('registrar'), 'status' => 'ENABLED',
+            'name' => 'Me', 'username' => $this->admin->username, 'role_id' => $this->roleId('admin'), 'status' => 'ENABLED',
         ])->assertStatus(422);
         $this->deleteJson("/api/users/{$id}")->assertStatus(422);
     }
@@ -85,37 +87,38 @@ class UserApiTest extends TestCase
     {
         $base = ['name' => 'X', 'password' => 'Secret123', 'status' => 'ENABLED'];
 
-        // A Branch Admin needs a branch, a Teacher account needs a teacher record
-        $this->postJson('/api/users', $base + ['username' => 'badmin', 'role_id' => $this->roleId('branch_admin')])
+        // Every role except the Director needs a branch; a Teacher account also needs a teacher record
+        $this->postJson('/api/users', $base + ['username' => 'badmin', 'role_id' => $this->roleId('manager')])
             ->assertStatus(422)->assertJsonValidationErrors(['branch_id']);
         $this->postJson('/api/users', $base + ['username' => 'teach', 'role_id' => $this->roleId('teacher')])
             ->assertStatus(422)->assertJsonValidationErrors(['teacher_id']);
 
-        // A Super Admin is never limited to one branch
+        // The Director is never limited to one branch
         $branch = \App\Models\Branch::create(['branch_code' => 'B1', 'branch_name' => 'B1', 'phone' => '012345678', 'address' => 'x', 'status' => 'active']);
-        $this->postJson('/api/users', $base + ['username' => 'sadmin', 'role_id' => $this->roleId('super_admin'), 'branch_id' => $branch->id])
-            ->assertStatus(201)->assertJsonPath('user.branch_id', null)->assertJsonPath('user.role.slug', 'super_admin');
+        $this->postJson('/api/users', $base + ['username' => 'sadmin', 'role_id' => $this->roleId('director'), 'branch_id' => $branch->id])
+            ->assertStatus(201)->assertJsonPath('user.branch_id', null)->assertJsonPath('user.role.slug', 'director');
     }
 
-    public function test_only_super_admin_can_grant_super_admin(): void
+    public function test_only_director_can_grant_director(): void
     {
-        // A role that was given users.manage still cannot create or change Super Admins
-        $role = \App\Models\Role::where('slug', 'registrar')->first();
+        // A role that was given users.manage still cannot create or change the Director
+        $role = \App\Models\Role::where('slug', 'admin')->first();
         $role->permissions()->attach(\App\Models\Permission::where('slug', 'users.manage')->value('id'));
-        Sanctum::actingAs(User::factory()->role('registrar')->create());
+        Sanctum::actingAs(User::factory()->role('admin')->create());
 
         $this->postJson('/api/users', [
             'name' => 'Evil', 'username' => 'evil', 'password' => 'Secret123',
-            'role_id' => $this->roleId('super_admin'), 'status' => 'ENABLED',
+            'role_id' => $this->roleId('director'), 'status' => 'ENABLED',
         ])->assertStatus(403);
-        $this->patchJson("/api/users/{$this->admin->id}/status", ['status' => 'DISABLED'])->assertStatus(403);
+        // The Director has no branch, so a branch-limited account cannot even find the Director account
+        $this->patchJson("/api/users/{$this->admin->id}/status", ['status' => 'DISABLED'])->assertStatus(404);
     }
 
     public function test_signed_in_user_receives_permissions(): void
     {
-        Sanctum::actingAs(User::factory()->role('accountant')->create());
+        Sanctum::actingAs(User::factory()->role('admin')->create());
         $permissions = $this->getJson('/api/verify')->assertOk()->json('user.permissions');
         $this->assertContains('payments.create', $permissions);
-        $this->assertNotContains('students.manage', $permissions);
+        $this->assertNotContains('payments.void', $permissions);
     }
 }

@@ -33,6 +33,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if ($user->isMissingBranch()) {
+            throw ValidationException::withMessages([
+                'username' => 'Your account is not assigned to a branch. Please contact the Director.',
+            ]);
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
         AuditLogger::log('signin', $user, "{$user->username} signed in", null, null, $user->id);
 

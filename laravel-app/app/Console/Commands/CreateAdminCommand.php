@@ -17,7 +17,7 @@ class CreateAdminCommand extends Command
         {--password= : Administrator password (prompted when omitted)}
         {--from-env : Read ADMIN_NAME / ADMIN_USERNAME / ADMIN_PASSWORD from the environment; skip silently when not configured}';
 
-    protected $description = 'Create the initial Super Admin account (never overwrites an existing user)';
+    protected $description = 'Create the initial Director account (never overwrites an existing user)';
 
     public function handle(): int
     {
@@ -64,7 +64,7 @@ class CreateAdminCommand extends Command
             'name' => $name,
             'username' => $username,
             'password' => $password,
-            'role_id' => Role::where('slug', Permissions::SUPER_ADMIN)->value('id'),
+            'role_id' => Role::where('slug', Permissions::DIRECTOR)->value('id'),
             'status' => 'ENABLED',
         ])->save();
 

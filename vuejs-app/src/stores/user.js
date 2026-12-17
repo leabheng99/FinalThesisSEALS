@@ -9,18 +9,17 @@ export const useUserStore = defineStore('user', {
   }),
   getters: {
     isAuthenticated: (state) => !!state.token && !!state.user,
-    isSuperAdmin: (state) => state.user?.role?.slug === 'super_admin',
-    // Kept for older components: "admin" now means Super Admin
-    isAdmin: (state) => state.user?.role?.slug === 'super_admin',
+    // The one Director: every permission, every branch
+    isDirector: (state) => state.user?.role?.slug === 'director',
     roleName: (state) => state.user?.role?.name || '-',
-    // Branch the user is limited to (null = all branches)
-    branchScope: (state) => (state.user?.role?.slug === 'super_admin' ? null : state.user?.branch_id || null),
+    // Branch the user is limited to (null = all branches: the Director only)
+    branchScope: (state) => (state.user?.role?.slug === 'director' ? null : state.user?.branch_id || null),
     /**
      * can('payments.create') or can(['reports.students', 'reports.financial']) (any of).
      * Only hides/shows UI — the API enforces every permission itself.
      */
     can: (state) => (permission) => {
-      if (state.user?.role?.slug === 'super_admin') return true;
+      if (state.user?.role?.slug === 'director') return true;
       const granted = state.user?.permissions || [];
       return (Array.isArray(permission) ? permission : [permission]).some((p) => granted.includes(p));
     },

@@ -31,7 +31,7 @@ abstract class TestCase extends BaseTestCase
         return $app;
     }
 
-    /** Id of a built-in role (super_admin, branch_admin, registrar, accountant, teacher, staff). */
+    /** Id of a built-in role (director, manager, admin, teacher, staff). */
     protected function roleId(string $slug): int
     {
         return (int) \App\Models\Role::where('slug', $slug)->value('id');

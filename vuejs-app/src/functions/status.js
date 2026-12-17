@@ -19,10 +19,9 @@ export const USER_STATUSES = [
 
 // Built-in roles (badge colors); the list of roles itself comes from the API
 export const ROLE_BADGES = {
-  super_admin: 'danger',
-  branch_admin: 'primary',
-  registrar: 'info',
-  accountant: 'success',
+  director: 'danger',
+  manager: 'primary',
+  admin: 'info',
   teacher: 'warning',
   staff: 'secondary',
 };

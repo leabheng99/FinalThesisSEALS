@@ -27,7 +27,7 @@ abstract class Controller
     protected function branchFilter(Request $request): ?int
     {
         $scope = $request->user()->branchScope();
-        if ($scope) {
+        if ($scope !== null) {
             return $scope;
         }
         return $request->filled('branch_id') ? (int) $request->input('branch_id') : null;

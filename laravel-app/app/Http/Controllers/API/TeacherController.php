@@ -10,6 +10,7 @@ use App\Http\Requests\Teacher\UpdateTeacherStatusRequest;
 use App\Http\Resources\Teacher\TeacherResource;
 use App\Models\Teacher;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TeacherController extends Controller
@@ -17,7 +18,7 @@ class TeacherController extends Controller
     public function getTeachers(GetTeachersRequest $request)
     {
         $teachers = Teacher::query()
-            ->withCount(['schedules' => fn ($q) => $q->where('status', 'active')])
+            ->withCount(['schedules' => fn ($q) => $q->where('status', 'active')->visibleTo($request->user())])
             ->search($request->input('keyword'))
             ->when($request->input('status'), fn ($q, $status) => $q->where('status', $status))
             ->orderByDesc('id')
@@ -42,11 +43,11 @@ class TeacherController extends Controller
     /**
      * Teacher profile with their weekly teaching sessions.
      */
-    public function readTeacher(int $id)
+    public function readTeacher(Request $request, int $id)
     {
         $teacher = Teacher::query()
-            ->withCount(['schedules' => fn ($q) => $q->where('status', 'active')])
-            ->with(['schedules' => fn ($q) => $q
+            ->withCount(['schedules' => fn ($q) => $q->where('status', 'active')->visibleTo($request->user())])
+            ->with(['schedules' => fn ($q) => $q->visibleTo($request->user())
                 ->with(['course:id,course_code,course_name,status', 'classroom:id,branch_id,classroom_code,classroom_name,status', 'classroom.branch:id,branch_code,branch_name'])
                 ->orderBy('start_time')])
             ->findOrFail($id);

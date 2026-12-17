@@ -79,7 +79,7 @@ class Payment extends Model
 
     protected function scopeVisibleTo(Builder $query, User $user): void
     {
-        if ($user->branchScope()) {
+        if ($user->branchScope() !== null) {
             $query->whereHas('enrollment', fn ($e) => $e->visibleTo($user));
         }
     }

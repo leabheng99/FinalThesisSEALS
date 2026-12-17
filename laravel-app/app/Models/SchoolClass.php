@@ -136,7 +136,7 @@ class SchoolClass extends Model
     /** Restrict to what a user may see: their branch, and for teachers only their own classes. */
     protected function scopeVisibleTo(Builder $query, User $user): void
     {
-        if ($scope = $user->branchScope()) {
+        if (($scope = $user->branchScope()) !== null) {
             $query->where('classes.branch_id', $scope);
         }
         if ($user->isTeacher()) {

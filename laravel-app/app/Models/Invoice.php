@@ -93,7 +93,7 @@ class Invoice extends Model
 
     protected function scopeVisibleTo(Builder $query, User $user): void
     {
-        if ($scope = $user->branchScope()) {
+        if (($scope = $user->branchScope()) !== null) {
             $query->where('invoices.branch_id', $scope);
         }
     }

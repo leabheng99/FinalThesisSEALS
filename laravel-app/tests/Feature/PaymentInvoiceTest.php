@@ -17,7 +17,7 @@ class PaymentInvoiceTest extends TestCase
 {
     use RefreshDatabase, SchoolFixtures;
 
-    private User $accountant;
+    private User $cashier;
     private int $enrollmentId;
 
     protected function setUp(): void
@@ -32,8 +32,8 @@ class PaymentInvoiceTest extends TestCase
         // 2 months × $22.50 = $45.00
         $this->enrollmentId = $this->enroll($student->id, $class->id, ['quantity' => 2])->assertStatus(201)->json('enrollment.id');
 
-        $this->accountant = User::factory()->role('accountant')->create();
-        Sanctum::actingAs($this->accountant);
+        $this->cashier = User::factory()->role('manager')->create();
+        Sanctum::actingAs($this->cashier);
     }
 
     private function pay(float $amount, array $overrides = [])
@@ -197,10 +197,17 @@ class PaymentInvoiceTest extends TestCase
 
     public function test_permissions(): void
     {
-        // A registrar can view payments but not take money, void or refund
-        Sanctum::actingAs(User::factory()->role('registrar')->create());
+        // A branch Admin takes payments, but voiding and refunding are left to the Manager
+        $paymentId = $this->pay(10)->assertStatus(201)->json('payment.id');
+        Sanctum::actingAs(User::factory()->role('admin')->create());
         $this->getJson('/api/payments')->assertOk();
-        $this->pay(10)->assertStatus(403);
+        $this->pay(5)->assertStatus(201);
+        $this->postJson("/api/payments/{$paymentId}/void", ['reason' => 'Typing mistake'])->assertStatus(403);
+        $this->postJson("/api/enrollments/{$this->enrollmentId}/refunds", [])->assertStatus(403);
+        // Staff (view only) cannot see finance
+        Sanctum::actingAs(User::factory()->create());
+        $this->getJson('/api/payments')->assertStatus(403);
+        $this->pay(1)->assertStatus(403);
         // A teacher cannot see finance at all
         Sanctum::actingAs(User::factory()->role('teacher', null, $this->makeTeacher()->id)->create());
         $this->getJson('/api/payments')->assertStatus(403);
@@ -211,7 +218,7 @@ class PaymentInvoiceTest extends TestCase
     {
         $this->pay(10);
         Sanctum::actingAs(User::factory()->admin()->create());
-        $this->deleteJson("/api/users/{$this->accountant->id}")->assertStatus(409);
+        $this->deleteJson("/api/users/{$this->cashier->id}")->assertStatus(409);
     }
 
     public function test_payments_are_audited(): void
@@ -219,7 +226,7 @@ class PaymentInvoiceTest extends TestCase
         $paymentId = $this->pay(10)->json('payment.id');
         $this->postJson("/api/payments/{$paymentId}/void", ['reason' => 'Typing mistake']);
 
-        $this->assertDatabaseHas('audit_logs', ['action' => 'created', 'auditable_type' => 'Payment', 'user_id' => $this->accountant->id]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'created', 'auditable_type' => 'Payment', 'user_id' => $this->cashier->id]);
         $this->assertDatabaseHas('audit_logs', ['action' => 'void', 'auditable_type' => 'Payment']);
     }
 }

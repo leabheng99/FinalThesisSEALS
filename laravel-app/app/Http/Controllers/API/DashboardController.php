@@ -29,42 +29,50 @@ class DashboardController extends Controller
         $user = $request->user();
         $branch = $user->branchScope();
 
+        $branches = fn () => Branch::query()->visibleTo($user);
+        $classrooms = fn () => Classroom::query()->visibleTo($user);
+        // Until teachers carry their own branch, a branch-limited user counts the teachers who teach there
+        $teachers = fn () => Teacher::query()->when($branch !== null, fn ($q) => $q->where(fn ($q) => $q
+            ->whereHas('schedules', fn ($s) => $s->visibleTo($user))
+            ->orWhereHas('classes', fn ($c) => $c->where('classes.branch_id', $branch))));
+
         $summary = [
             'branches' => [
-                'total' => Branch::count(),
-                'active' => Branch::where('status', 'active')->count(),
+                'total' => $branches()->count(),
+                'active' => $branches()->where('status', 'active')->count(),
             ],
             'classrooms' => [
-                'total' => Classroom::count(),
-                'available' => Classroom::where('status', 'available')
+                'total' => $classrooms()->count(),
+                'available' => $classrooms()->where('status', 'available')
                     ->whereHas('branch', fn ($q) => $q->where('status', 'active'))
                     ->count(),
-                'total_capacity' => (int) Classroom::sum('capacity'),
-                'by_status' => Classroom::query()
+                'total_capacity' => (int) $classrooms()->sum('capacity'),
+                'by_status' => $classrooms()
                     ->selectRaw('status, COUNT(*) as total')
                     ->groupBy('status')
                     ->pluck('total', 'status'),
             ],
             'teachers' => [
-                'total' => Teacher::count(),
-                'active' => Teacher::where('status', 'active')->count(),
+                'total' => $teachers()->count(),
+                'active' => $teachers()->where('status', 'active')->count(),
             ],
             'courses' => Course::query()
                 ->select(['id', 'course_code', 'course_name', 'status'])
                 ->withCount([
-                    'schedules' => fn ($q) => $q->where('status', 'active'),
-                    'classes as open_classes_count' => fn ($q) => $q->where('status', 'open')->when($branch, fn ($c) => $c->where('branch_id', $branch)),
+                    'schedules' => fn ($q) => $q->where('status', 'active')->visibleTo($user),
+                    'classes as open_classes_count' => fn ($q) => $q->where('status', 'open')->when($branch !== null, fn ($c) => $c->where('branch_id', $branch)),
                 ])
                 ->orderBy('course_name')
                 ->get(),
             'schedules' => [
-                'active' => Schedule::where('status', 'active')->count(),
+                'active' => Schedule::query()->visibleTo($user)->where('status', 'active')->count(),
             ],
             // Today's sessions (ISO weekday in the app timezone)
             'today' => ScheduleResource::collection(
                 Schedule::query()
                     ->with(['course:id,course_code,course_name,status', 'teacher:id,teacher_code,full_name,phone,status',
                         'classroom:id,branch_id,classroom_code,classroom_name,status', 'classroom.branch:id,branch_code,branch_name'])
+                    ->visibleTo($user)
                     ->active()
                     ->onDay((int) now()->dayOfWeekIso)
                     ->orderBy('start_time')

@@ -10,6 +10,7 @@ use App\Http\Requests\Branch\UpdateBranchStatusRequest;
 use App\Http\Resources\Branch\BranchResource;
 use App\Models\Branch;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class BranchController extends Controller
@@ -18,6 +19,7 @@ class BranchController extends Controller
     {
         $branches = Branch::query()
             ->withClassroomStats()
+            ->visibleTo($request->user())
             ->search($request->input('keyword'))
             ->when($request->input('status'), fn ($q, $status) => $q->where('status', $status))
             ->orderByDesc('id')
@@ -32,9 +34,10 @@ class BranchController extends Controller
     /**
      * All branches (id, code, name, status) for dropdowns — not paginated.
      */
-    public function getBranchOptions()
+    public function getBranchOptions(Request $request)
     {
         $branches = Branch::query()
+            ->visibleTo($request->user())
             ->select(['id', 'branch_code', 'branch_name', 'status'])
             ->orderBy('branch_name')
             ->get();
@@ -44,11 +47,12 @@ class BranchController extends Controller
         ], 200);
     }
 
-    public function readBranch(int $id)
+    public function readBranch(Request $request, int $id)
     {
         $branch = Branch::query()
             ->withClassroomStats()
             ->with(['classrooms' => fn ($q) => $q->orderBy('classroom_code')])
+            ->visibleTo($request->user())
             ->findOrFail($id);
 
         // Attach the already-loaded parent so classroom availability needs no extra queries

@@ -82,6 +82,14 @@ class Schedule extends Model
         return implode(', ', array_map(fn ($d) => self::DAYS[$d] ?? $d, $days));
     }
 
+    /** A teaching session belongs to the branch of its classroom. */
+    protected function scopeVisibleTo(Builder $query, User $user): void
+    {
+        if (($scope = $user->branchScope()) !== null) {
+            $query->whereHas('classroom', fn ($c) => $c->where('classrooms.branch_id', $scope));
+        }
+    }
+
     protected function scopeActive(Builder $query): void
     {
         $query->where('status', 'active');

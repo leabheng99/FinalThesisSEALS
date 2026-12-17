@@ -74,6 +74,14 @@ class Classroom extends Model
         );
     }
 
+    /** Branch-limited users only see the classrooms of their own branch. */
+    protected function scopeVisibleTo(Builder $query, User $user): void
+    {
+        if (($scope = $user->branchScope()) !== null) {
+            $query->where('classrooms.branch_id', $scope);
+        }
+    }
+
     protected function scopeSearch(Builder $query, ?string $keyword): void
     {
         if (!$keyword) {

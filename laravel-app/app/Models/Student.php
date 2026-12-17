@@ -70,7 +70,7 @@ class Student extends Model
 
     protected function scopeVisibleTo(Builder $query, User $user): void
     {
-        if ($scope = $user->branchScope()) {
+        if (($scope = $user->branchScope()) !== null) {
             $query->where('students.branch_id', $scope);
         }
     }

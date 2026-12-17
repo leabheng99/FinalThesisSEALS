@@ -24,7 +24,8 @@ return new class extends Migration
         });
 
         $roles = DB::table('roles')->pluck('id', 'slug');
-        DB::table('users')->where('level', 'ADMIN')->update(['role_id' => $roles['super_admin']]);
+        // On a fresh install the roles migration already seeds the renamed role ("director", see 2026_12_11_000001)
+        DB::table('users')->where('level', 'ADMIN')->update(['role_id' => $roles['super_admin'] ?? $roles['director']]);
         DB::table('users')->where('level', '!=', 'ADMIN')->update(['role_id' => $roles['staff']]);
 
         Schema::table('users', function (Blueprint $table) {
@@ -39,7 +40,7 @@ return new class extends Migration
             $table->enum('level', ['ADMIN', 'USER'])->default('USER')->index();
         });
 
-        $superAdmin = DB::table('roles')->where('slug', 'super_admin')->value('id');
+        $superAdmin = DB::table('roles')->whereIn('slug', ['super_admin', 'director'])->value('id');
         DB::table('users')->where('role_id', $superAdmin)->update(['level' => 'ADMIN']);
 
         Schema::table('users', function (Blueprint $table) {

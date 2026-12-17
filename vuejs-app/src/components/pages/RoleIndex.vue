@@ -109,8 +109,8 @@
                       </td>
                       <td v-for="r in roles" :key="r.id" class="text-center">
                         <input class="form-check-input" type="checkbox" :aria-label="`${r.name}: ${p.name}`"
-                          :checked="r.is_super_admin || draft[r.id]?.has(p.slug)"
-                          :disabled="r.is_super_admin || !canEdit" @change="toggle(r, p.slug, $event.target.checked)" />
+                          :checked="r.is_director || draft[r.id]?.has(p.slug)"
+                          :disabled="r.is_director || !canEdit" @change="toggle(r, p.slug, $event.target.checked)" />
                       </td>
                     </tr>
                   </template>
@@ -119,7 +119,7 @@
             </div>
             <div v-if="canEdit" class="card-footer d-flex flex-wrap gap-2 justify-content-end">
               <span class="me-auto small text-secondary align-self-center">
-                {{ $t("Super Admin always has every permission. Branch scope (which branch a user sees) is set on the user.") }}
+                {{ $t("The Director always has every permission and sees every branch. Every other user works in the branch set on their account.") }}
               </span>
               <button v-for="r in changedRoles" :key="r.id" type="button" class="btn btn-sm btn-primary" :disabled="saving" @click="save(r)">
                 {{ $t("Save {role}", { role: $t(r.name) }) }}
@@ -168,9 +168,9 @@
             <div v-if="errors.role_id" class="text-danger small mt-1">{{ $t(errors.role_id) }}</div>
 
             <div class="row g-3 mt-1">
-              <div v-if="!selectedRole?.is_super_admin" class="col-md-6">
+              <div v-if="!selectedRole?.is_director" class="col-md-6">
                 <label for="roleBranch" class="form-label">
-                  {{ $t("Branch") }} <span v-if="selectedRole?.slug === 'branch_admin'" class="text-danger">*</span>
+                  {{ $t("Branch") }} <span v-if="selectedRole && !selectedRole.is_director" class="text-danger">*</span>
                 </label>
                 <select id="roleBranch" v-model="roleForm.branch_id" class="form-select" :class="{ 'is-invalid': !!errors.branch_id }">
                   <option :value="null">{{ $t("All branches") }}</option>
@@ -259,7 +259,7 @@ const groups = computed(() => {
 });
 
 const changedRoles = computed(() =>
-  roles.value.filter((r) => !r.is_super_admin && draft[r.id] && [...draft[r.id]].sort().join() !== [...original[r.id]].sort().join())
+  roles.value.filter((r) => !r.is_director && draft[r.id] && [...draft[r.id]].sort().join() !== [...original[r.id]].sort().join())
 );
 
 // keepDrafts: refresh user counts without discarding unsaved matrix changes
@@ -308,11 +308,11 @@ const {
 } = usePaginatedList(apiGetUsers, "users", filters);
 
 const isSelf = (user) => user.id === userStore.user?.id;
-// Only a Super Admin may change another Super Admin; nobody changes their own role
-const canEditRole = (user) => !isSelf(user) && !(user.role?.slug === "super_admin" && !userStore.isSuperAdmin);
+// Only the Director may change the Director account; nobody changes their own role
+const canEditRole = (user) => !isSelf(user) && !(user.role?.slug === "director" && !userStore.isDirector);
 function editRoleTitle(user) {
   if (isSelf(user)) return t("You cannot change your own role");
-  if (!canEditRole(user)) return t("Only a Super Admin can change a Super Admin");
+  if (!canEditRole(user)) return t("Only the Director can change the Director account.");
   return t("Edit role of {name}", { name: user.name });
 }
 
@@ -325,7 +325,7 @@ const roleForm = reactive({ role_id: null, branch_id: null, teacher_id: null });
 const errors = reactive({ role_id: "", branch_id: "", teacher_id: "" });
 
 const selectedRole = computed(() => roles.value.find((r) => r.id === roleForm.role_id));
-const roleDisabled = (r) => r.is_super_admin && !userStore.isSuperAdmin;
+const roleDisabled = (r) => r.is_director && !userStore.isDirector;
 
 // Ticking a role selects it (and unticks the others); unticking the chosen role is ignored,
 // because a user must always have one role
@@ -360,7 +360,7 @@ function openRoleModal(user) {
 function validate() {
   clearErrors(errors);
   if (!roleForm.role_id) errors.role_id = "Please choose a role.";
-  if (selectedRole.value?.slug === "branch_admin" && !roleForm.branch_id) errors.branch_id = "A Branch Admin must be assigned to a branch.";
+  if (selectedRole.value && !selectedRole.value.is_director && !roleForm.branch_id) errors.branch_id = "Every role except the Director must be assigned to a branch.";
   if (selectedRole.value?.slug === "teacher" && !roleForm.teacher_id) errors.teacher_id = "Select the teacher record.";
   return !Object.values(errors).some(Boolean);
 }
@@ -376,7 +376,7 @@ async function saveRole() {
     password: null,
     status: user.status,
     role_id: roleForm.role_id,
-    branch_id: selectedRole.value?.is_super_admin ? null : roleForm.branch_id,
+    branch_id: selectedRole.value?.is_director ? null : roleForm.branch_id,
     teacher_id: selectedRole.value?.slug === "teacher" ? roleForm.teacher_id : null,
   };
   try {

@@ -37,22 +37,26 @@
           <template #cell-role="{ item }">
             <span class="badge" :class="`text-bg-${ROLE_BADGES[item.role?.slug] || 'secondary'}`">{{ $t(item.role?.name || "-") }}</span>
           </template>
-          <template #cell-branch="{ item }">{{ $t(item.branch?.branch_name || (item.role?.slug === "super_admin" ? "All" : "All branches")) }}</template>
+          <template #cell-branch="{ item }">
+            <span v-if="item.branch">{{ item.branch.branch_name }}</span>
+            <span v-else-if="item.role?.slug === 'director'">{{ $t("All branches") }}</span>
+            <span v-else class="badge text-bg-warning">{{ $t("Not assigned") }}</span>
+          </template>
           <template #cell-teacher="{ item }">{{ $t(item.teacher?.full_name || "-") }}</template>
           <template #cell-status="{ item }"><StatusBadge type="user" :status="item.status" /></template>
           <template #cell-created_at="{ item }">{{ formatDateTime(item.created_at) }}</template>
           <template #cell-actions="{ item }">
             <div class="btn-group btn-group-sm" role="group" :aria-label="`Actions for ${item.name}`">
-              <button type="button" class="btn btn-outline-secondary" :title="$t('Edit')" :disabled="lockedSuperAdmin(item)" @click="openModal(item)">
+              <button type="button" class="btn btn-outline-secondary" :title="$t('Edit')" :disabled="lockedDirector(item)" @click="openModal(item)">
                 <i class="bi bi-pencil"></i>
               </button>
-              <button type="button" class="btn" :disabled="isSelf(item) || lockedSuperAdmin(item) || busyId === item.id"
+              <button type="button" class="btn" :disabled="isSelf(item) || lockedDirector(item) || busyId === item.id"
                 :class="item.status === 'ENABLED' ? 'btn-outline-warning' : 'btn-outline-success'"
                 :title="$t(item.status === 'ENABLED' ? 'Disable' : 'Enable')" @click="toggleStatus(item)">
                 <i class="bi" :class="item.status === 'ENABLED' ? 'bi-slash-circle' : 'bi-check-circle'"></i>
               </button>
               <button type="button" class="btn btn-outline-danger" :title="$t('Delete')"
-                :disabled="isSelf(item) || lockedSuperAdmin(item) || busyId === item.id" @click="removeUser(item)">
+                :disabled="isSelf(item) || lockedDirector(item) || busyId === item.id" @click="removeUser(item)">
                 <i class="bi bi-trash"></i>
               </button>
             </div>
@@ -100,7 +104,7 @@
                 <select id="userRole" v-model="form.role_id" class="form-select" :disabled="editingSelf"
                   :class="{ 'is-invalid': !!errors.role_id }">
                   <option :value="null" disabled>{{ $t("-- Select role --") }}</option>
-                  <option v-for="r in roles" :key="r.id" :value="r.id" :disabled="r.is_super_admin && !userStore.isSuperAdmin">{{ $t(r.name) }}</option>
+                  <option v-for="r in roles" :key="r.id" :value="r.id" :disabled="r.is_director && !userStore.isDirector">{{ $t(r.name) }}</option>
                 </select>
                 <div class="invalid-feedback">{{ $t(errors.role_id) }}</div>
                 <div v-if="selectedRole" class="form-text">{{ $t(selectedRole.description) }}</div>
@@ -113,9 +117,9 @@
                 </select>
                 <div class="invalid-feedback">{{ $t(errors.status) }}</div>
               </div>
-              <div v-if="!selectedRole?.is_super_admin" class="col-6">
+              <div v-if="!selectedRole?.is_director" class="col-6">
                 <label for="userBranch" class="form-label">
-                  {{ $t("Branch") }} <span v-if="selectedRole?.slug === 'branch_admin'" class="text-danger">*</span>
+                  {{ $t("Branch") }} <span v-if="selectedRole && !selectedRole.is_director" class="text-danger">*</span>
                 </label>
                 <select id="userBranch" v-model="form.branch_id" class="form-select" :class="{ 'is-invalid': !!errors.branch_id }">
                   <option :value="null">{{ $t("All branches") }}</option>
@@ -198,8 +202,8 @@ const errors = reactive({ name: "", username: "", password: "", role_id: "", bra
 const selectedRole = computed(() => roles.value.find((r) => r.id === form.role_id));
 const isSelf = (user) => user.id === userStore.user?.id;
 const editingSelf = computed(() => !!form.id && form.id === userStore.user?.id);
-// Only a Super Admin may change another Super Admin
-const lockedSuperAdmin = (user) => user.role?.slug === "super_admin" && !userStore.isSuperAdmin;
+// Only the Director may change the Director account
+const lockedDirector = (user) => user.role?.slug === "director" && !userStore.isDirector;
 
 const modalEl = ref(null);
 let modal = null;
@@ -228,7 +232,7 @@ function validate() {
   else if (!/^[A-Za-z0-9._-]{3,50}$/.test(form.username)) errors.username = "3–50 letters, numbers, dots, dashes or underscores (no spaces).";
   if (!form.id && !form.password) errors.password = "The password field is required.";
   if (!form.role_id) errors.role_id = "Please select a role.";
-  if (selectedRole.value?.slug === "branch_admin" && !form.branch_id) errors.branch_id = "A Branch Admin must be assigned to a branch.";
+  if (selectedRole.value && !selectedRole.value.is_director && !form.branch_id) errors.branch_id = "Every role except the Director must be assigned to a branch.";
   if (selectedRole.value?.slug === "teacher" && !form.teacher_id) errors.teacher_id = "Select the teacher record.";
   return !Object.values(errors).some(Boolean);
 }
@@ -238,7 +242,7 @@ async function save() {
   submitting.value = true;
   const payload = {
     name: form.name, username: form.username, password: form.password || null, role_id: form.role_id, status: form.status,
-    branch_id: selectedRole.value?.is_super_admin ? null : form.branch_id,
+    branch_id: selectedRole.value?.is_director ? null : form.branch_id,
     teacher_id: selectedRole.value?.slug === "teacher" ? form.teacher_id : null,
   };
   try {

@@ -25,8 +25,8 @@ class RoleController extends Controller
                 'name' => $r->name,
                 'description' => $r->description,
                 'users_count' => $r->users_count,
-                'is_super_admin' => $r->isSuperAdmin(),
-                'permissions' => $r->isSuperAdmin() ? Permission::pluck('slug') : $r->permissions->pluck('slug'),
+                'is_director' => $r->isDirector(),
+                'permissions' => $r->isDirector() ? Permission::pluck('slug') : $r->permissions->pluck('slug'),
             ]),
             'permissions' => Permission::query()->orderBy('id')->get(['slug', 'group_name', 'name']),
         ], 200);
@@ -35,8 +35,8 @@ class RoleController extends Controller
     public function updateRolePermissions(UpdateRolePermissionsRequest $request, int $id)
     {
         $role = Role::findOrFail($id);
-        if ($role->isSuperAdmin()) {
-            return response(['message' => 'The Super Admin role always has every permission.'], 422);
+        if ($role->isDirector()) {
+            return response(['message' => 'The Director role always has every permission.'], 422);
         }
 
         DB::transaction(function () use ($role, $request) {
