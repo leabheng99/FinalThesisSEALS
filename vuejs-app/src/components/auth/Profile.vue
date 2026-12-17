@@ -5,7 +5,7 @@
     <div class="app-content">
       <div class="container-fluid">
         <div class="row">
-          <!-- Profile photo + summary -->
+          <!-- Profile photo + summary --->
           <div class="col-xl-4 col-lg-5">
             <div class="card mb-4 profile-card">
               <div class="profile-cover"></div>
